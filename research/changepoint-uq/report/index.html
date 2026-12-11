@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Counting diversification breakdowns</title>
+<meta name="claude:search" content="A research assessment memo on statistical inference for the number of episodes of rising residual correlation in asset returns. It compares change-point theorems, gives a counterexample, a theory proposal, solver benchmarks and simulation results, and ends with go/no-go decisions. Reads like a referee report or feasibility study with tables and one chart.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a sober audit memo; conclusion first, every number traceable to a run or a source.
+   IDEA: an auditor's working paper: findings, evidence tables, a stamped decision.
+   PICTURE: one chart: the smallest residual-correlation rise a block can certify, vs block length.
+   COLOUR and TYPE: white, ink #101418, slate; one warm-yellow slab behind the decision only. Manrope.
+   LAYOUT: chart and decision first, then the numbered sections with tables; section links row. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#e9edf1);--sl:light-dark(#53606d,#a3afbb);--ln:light-dark(#dfe4e9,#2a323a);--soft:light-dark(#f4f6f8,#171d23);--y:#ffd84a;--yi:#101418;--a:light-dark(#1f5f8b,#7fb6dc);--r:light-dark(#a3242a,#ef8a8f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.w{max-width:1240px;margin:0 auto}
+.txt{max-width:74ch}
+h1{font-size:clamp(30px,4.4vw,48px);line-height:1.06;margin:.2em 0 .35em;text-wrap:balance;font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(22px,2.6vw,30px);line-height:1.15;margin:0 0 .6em;text-wrap:balance;font-weight:800}
+h3{font-size:18px;margin:1.6em 0 .4em;font-weight:700}
+p,li{max-width:74ch}
+.sub{color:var(--sl);font-size:17px;max-width:70ch}
+.top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);align-items:start}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.cap{font-size:13.5px;color:var(--sl);margin-top:8px}
+.slab{background:var(--y);color:var(--yi);padding:22px 24px;border-radius:4px}
+.slab h2{font-size:22px;margin-bottom:.4em}
+.slab dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 14px}
+.slab dt{font-weight:800}.slab dd{margin:0}
+.nav{position:static;background:var(--bg);border-block:1px solid var(--ln);padding:10px max(5vw,16px);display:flex;gap:18px;flex-wrap:wrap;font-size:14px}
+.nav a{color:var(--ink);text-decoration:none;font-weight:600}.nav a:hover{color:var(--a)}
+@media(min-width:900px){.nav{position:sticky;top:0;z-index:5}}
+section+section{border-top:1px solid var(--ln)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0 6px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}
+th{font-weight:700;color:var(--sl);font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}td.n{white-space:nowrap}
+.bad{color:var(--r);font-weight:700}.ok{color:var(--a);font-weight:700}
+.tag{display:inline-block;font-size:12.5px;font-weight:700;padding:1px 7px;border-radius:3px;border:1px solid var(--ln);color:var(--sl);white-space:nowrap}
+.box{background:var(--soft);padding:16px 20px;border-radius:4px;margin:14px 0}
+.box p{margin:.4em 0}
+.m{font-family:"Cambria Math","STIX Two Math",Georgia,serif;font-size:1.04em}
+pre{background:var(--soft);padding:12px 14px;border-radius:4px;font-size:13px;line-height:1.45;overflow-x:auto}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere;font-size:.92em}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+html{scroll-padding-top:72px}
+.cp{font:600 13px Manrope,sans-serif;border:1px solid var(--ln);background:var(--bg);color:var(--ink);border-radius:4px;padding:8px 12px;min-height:36px;cursor:pointer}
+.cp:focus-visible,a:focus-visible{outline:2px solid var(--a);outline-offset:2px}
+@media(max-width:900px){.top,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--sl);font-size:12px}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+
+<header class="band"><div class="w">
+<div class="top">
+<div>
+<h1>Count excursions, not jumps, and leave quantum computing out</h1>
+<p class="sub">An assessment of a JASA-level project on inferring how many episodes of diversification breakdown the data support. The jump-count target fails on both economic and statistical grounds. An excursion count is valid without spacing assumptions. With daily data on 49 portfolios, however, it can certify only large episodes, and solver quality is not the binding constraint.</p>
+<div class="fig" id="f1" role="img" aria-label="Chart: smallest certifiable rise in average residual correlation against block length"><svg id="s1"></svg></div>
+<p class="cap">Smallest rise in average within-group residual correlation that a single block of <i>w</i> days can certify above δ = 0.10 at 95% (δ + null 95% quantile of the group-search maximum). Solid: exact-optimum calibration, which is invalid if computed by a heuristic. Dashed: valid row-sum upper-bound calibration. p = 49, 750-day reference, base correlation 0.05, 200 Monte Carlo reps (seed 5). The brief's single jump (0.12) is never certifiable at these block lengths.</p>
+</div>
+<aside class="slab" aria-label="Decisions">
+<h2>Decisions</h2>
+<dl>
+<dt>Paper</dt><dd><b>Narrow.</b> Stop the jump-count version (<span class="m">K<sub>δ</sub></span>). Continue with the excursion count <span class="m">N<sub>δ,η</sub></span> only if a go/no-go run on real data certifies at least one episode at a resolution of 250 days or less.</dd>
+<dt>Result</dt><dd>Valid, poly-time simultaneous certification of the k-sparse elevation path, plus a sharp account of the cost of certifying an episode's <i>end</i>, which needs a uniform upper bound over all groups. That bound, not the group search, is where computation enters.</dd>
+<dt>Stop if</dt><dd>(a) the real-data run gives <span class="m">L = 0</span> at δ = 0.10 for k ∈ {5, 8} and w ≤ 250 days, or (b) the literature already has a simultaneous band for a sparse-group correlation functional over time. Either reduces the paper to an application note.</dd>
+<dt>Quantum</dt><dd><b>Drop.</b> At p = 49 exact MILP certifies the optimum in 0.1–25 s. Local search is within 2·10<sup>−4</sup> against a noise floor of 0.08–0.15. Validity needs <i>upper</i> bounds, which heuristic and quantum samplers do not supply.</dd>
+</dl>
+</aside>
+</div>
+</div></header>
+
+<nav class="nav scroll" aria-label="Sections"><a href="#rec">Recommendation</a><a href="#target">1 Target</a><a href="#lit">2 Existing methods</a><a href="#theory">3 Theory</a><a href="#comp">4 Computation</a><a href="#exp">5 Experiments</a><a href="#repro">Reproduction</a></nav>
+
+<main>
+<section class="band" id="rec"><div class="w txt">
+<h2>One-page recommendation</h2>
+<p><b>What the data can answer.</b> A risk officer acts on how far residual co-movement has drifted from what the risk model assumes, not on the size of the latest increment. Two rises of 0.06 and one rise of 0.12 leave the book in the same state. The proposed target counts them as 0 and 1 episodes. Worse, the count of jumps above δ is not a property of the correlation path at all: refine a gradual drift into smaller steps and the count goes to zero. I recommend the <b>excursion count</b> <span class="m">N<sub>δ,η</sub></span>: the number of times the largest k-group elevation over a prespecified reference rises above δ after having been at or below δ − η.</p>
+<p><b>Why the jump target cannot be rescued.</b> In a Gaussian two-point construction (§3), "one 0.12 jump" and "two 0.06 jumps m days apart" differ only on the m intermediate days. Take a 10-asset group with known membership, dates and levels. Even the oracle likelihood-ratio test has power 0.27 at m = 20 and 0.65 at m = 80. Any valid lower bound for <span class="m">K<sub>δ</sub></span> therefore needs a minimum-spacing assumption covering <i>sub-threshold</i> breaks, and that cannot be checked from data. Both existing routes fail on this point. Segment-then-test certifies a non-existent qualifying jump with probability up to 0.73 (simulated). Confidence-set-then-minimise returns 0 unless the path class assumes spacing.</p>
+<p><b>What works.</b> For the excursion count, certify each prespecified block as "above δ" or "below δ − η" against one simultaneous critical value, and count alternations. On the event that all certifications hold, <span class="m">L ≤ N</span> deterministically, with no spacing or piecewise-constancy assumption (§3, Theorem 1). This is an adaptation of certified-interval ideas (SMUCE, NSP, Bonferroni triplets, CLOCC) to a new functional. The novelty must therefore come from the functional and its calibration, not from the counting logic.</p>
+<p><b>The binding constraint is sample size per block.</b> At p = 49 and k = 8, a quarterly block needs an elevation of 0.31 to certify above δ = 0.10, or 0.38 with valid poly-time calibration. A one-year block needs 0.21 / 0.26. Crisis-scale residual correlation spikes may reach this level; routine deteriorations will not. Higher-frequency returns, which raise the effective sample per block, would do far more than any solver.</p>
+<p><b>Where computation matters.</b> The observed statistic tolerates any feasible group: power is 0.787 with the exact optimum and 0.782 with plain greedy. Calibration does not. Heuristic sup-calibration under-covers (0.085 against nominal 0.05). Valid upper-bound calibration roughly halves power (0.40 vs 0.79). Certifying that an episode <i>ended</i> also needs an upper bound on the maximum. The cost of computation is therefore a relaxation gap in the uniform bound. A quantum heuristic returns feasible solutions, which are lower bounds, so it cannot close that gap.</p>
+</div></section>
+
+<section class="band" id="target"><div class="w">
+<h2>1. The decision and the statistical target</h2>
+<div class="two">
+<div>
+<h3>Model (offline, stage 1)</h3>
+<p class="m">r<sub>t</sub> = B f<sub>t</sub> + Λ<sub>t</sub><sup>1/2</sup> e<sub>t</sub>, f<sub>t</sub> observed, B known, e<sub>t</sub> independent, Corr(e<sub>t</sub>) = R<sub>j</sub> on regime j.</p>
+<p><b>Stage 2 changes.</b> First, B̂ replaces B, so residuals carry <span class="m">(B − B̂) f<sub>t</sub></span>. That is a rank-q common term whose variance scales with factor volatility: when the market's volatility triples, estimation error in B creates spurious co-movement in groups whose loading errors align. The critical value must absorb a term of order <span class="m">s<sub>b</sub><sup>2</sup>‖B̂ − B‖<sup>2</sup></span>. Second, with short-range dependence, the i.i.d. bootstrap becomes a block or dependent-multiplier bootstrap, and the effective sample per block falls by the long-run variance factor of the products <span class="m">e<sub>it</sub>e<sub>ℓt</sub></span>. Third, volatility clustering means correlations should be computed from devolatilised residuals, otherwise volatility changes leak into correlation estimates.</p>
+<h3>Who uses the count, and for what</h3>
+<p>The users are model-risk validation and the CRO's office for market-neutral or factor-hedged books. The risk model assumes residuals are roughly uncorrelated, and a certified count says "this assumption was materially breached at least L separate times in this sample". That evidence informs whether to add a dynamic residual-correlation or crowding component, how often to re-estimate, and whether to hold a standing stress add-on. Breaches are a recurring, structural problem if L ≥ 2 and an isolated event otherwise. The count is a retrospective governance quantity. The certified episodes (dates and groups) are what a desk would act on.</p>
+</div>
+<div>
+<h3>What δ means for a portfolio</h3>
+<p>For an equal-weight portfolio of k standardised residuals, <span class="m">Var = 1/k + (1 − 1/k) ρ̄<sub>S</sub></span>. A rise D in the group's average correlation therefore adds <span class="m">(1 − 1/k)·D</span> to the variance.</p>
+<table><thead><tr><th>k = 10, base ρ̄ = 0.05</th><th class="n">before</th><th class="n">after D = δ = 0.10</th></tr></thead><tbody>
+<tr><td>Variance (units of single-name residual variance)</td><td class="n">0.145</td><td class="n">0.235 (+62%)</td></tr>
+<tr><td>Volatility</td><td class="n">0.381</td><td class="n">0.485 (+27%)</td></tr>
+<tr><td>Effective independent bets k/(1+(k−1)ρ̄)</td><td class="n">6.9</td><td class="n">4.3</td></tr>
+</tbody></table>
+<p><b>Converting to dollars</b> requires: (i) dollar holdings <span class="m">h<sub>i</sub></span>; (ii) residual volatilities <span class="m">σ<sub>i,t</sub></span>, which vary over time, and a covariance statement needs them; (iii) the book's factor exposures <span class="m">B′h</span>, to know whether residual risk is the risk that remains after hedging; (iv) horizon and liquidity assumptions. Then <span class="m">ΔVar<sub>$</sub> = Σ<sub>i≠ℓ</sub> h<sub>i</sub>h<sub>ℓ</sub>σ<sub>i</sub>σ<sub>ℓ</sub>ΔR<sub>iℓ</sub></span>. An illustrative example with $10m in each of 10 names at 1.5% daily residual volatility: daily residual σ goes from $571k to $727k, and 99% one-day normal VaR from $1.33m to $1.69m. For a non-equal-weight book, the relevant quantity is <span class="m">h′ΔΣh</span>, not the equal-weight group maximum.</p>
+</div>
+</div>
+
+<h3>The challenge case, and the replacement target</h3>
+<div class="box">
+<p>Consider two rises of 0.06 with a stable regime between them, against one rise of 0.12, with δ = 0.10. <span class="m">K<sub>δ</sub></span> counts 0 and 1. A risk officer compares the current state with the risk budget's assumption, and the end state is +0.12 in both cases. They would act the same way. The only difference is that the staircase gives earlier warning. <span class="m">K<sub>δ</sub></span> also depends on how the path is sliced: a linear drift from 0 to 0.12 has <span class="m">K<sub>δ</sub> = 0</span> under any fine segmentation.</p>
+<p><b>Replacement: excursion count <span class="m">N<sub>δ,η</sub>(w)</span>.</b> Fix a reference window <span class="m">W<sub>0</sub></span> before the sample, namely the risk model's calibration window, and a reporting resolution of blocks <span class="m">W<sub>1</sub>, …, W<sub>m</sub></span> of w days. Let <span class="m">E<sub>b</sub> = R̄(W<sub>b</sub>) − R̄(W<sub>0</sub>)</span>, <span class="m">M<sub>b</sub> = max<sub>|S|=k</sub> ⟨E<sub>b</sub>⟩<sub>S</sub></span>, where <span class="m">⟨A⟩<sub>S</sub></span> is the average off-diagonal entry of A on S. An episode starts when <span class="m">M<sub>b</sub> &gt; δ</span> and ends when <span class="m">M<sub>b</sub> ≤ δ − η</span>; the hysteresis η prevents chatter. <span class="m">N</span> is the number of episodes, and the reference period counts as "below" because <span class="m">M<sub>0</sub> = 0</span>. Both challenge paths give N = 1.</p>
+<p><b>Reference and boundaries.</b> For the theory, use a fixed calibration window. For the application, use the model in force: references re-estimated at prespecified review dates, so an episode is "a breach of the model then in use". Its estimation error must then enter the bootstrap. Fixed block resolution is deliberate. Certifying "below δ − η" for a block average does <i>not</i> imply that some day in the block is below δ − η, because different groups can be elevated in the two halves. A daily-resolution target therefore brings back a within-block spacing condition. The rest of this assessment uses <span class="m">N<sub>δ,η</sub>(w)</span>.</p>
+</div>
+</div></section>
+
+<section class="band" id="lit"><div class="w">
+<h2>2. Existing methods: what each guarantees and where it stops</h2>
+<p class="txt">Verification status. <span class="tag">abstract</span> means confirmed from the abstract or index entry via web search; arXiv, CRAN and the French library were blocked from this session, so I could not read the full texts. <span class="tag">code</span> means I inspected the implementation. <span class="tag">recalled</span> means from memory and unverified: check the theorem number before citing.</p>
+<div class="scroll"><table class="stack"><thead><tr><th>Paper</th><th>Estimand / model</th><th>Guarantee</th><th>Status</th><th>Why it does not deliver <span class="m">P(L &gt; N) ≤ α</span> for our target</th></tr></thead><tbody>
+<tr><td>Chen, Jia, Wang, Zou (AAAI 2024)</td><td>Number of change points; cross-validation with confidence (after Lei 2020); several change-point models</td><td>Bounds the probability of <i>overestimating</i> the number, so its lower end acts as a lower confidence bound for K</td><td><span class="tag">abstract</span> exact theorem and conditions unread</td><td>Counts every change of the model parameter, so it bounds <span class="m">K<sub>any</sub> ≥ K<sub>δ</sub></span>, which is the wrong direction for a lower bound on a relevant count. Its odd/even sample split is reusable for selecting a group without sup-calibration.</td></tr>
+<tr><td>Jia, Liu, Wang, Wang, Zou: TUNE (2024)</td><td>Inference at detected change points, for any detection algorithm</td><td>FWER control via one universal threshold; no selective p-values</td><td><span class="tag">abstract</span></td><td>The per-τ̂ null is "no change near τ̂". Turning it into a relevant-change null brings back the window-contrast problem (§3, Example). It is the right tool for the selection step, not for the target.</td></tr>
+<tr><td>Cho, Maeng, Eckley, Fearnhead, JASA 119 (2024)</td><td>Piecewise-stationary factor component plus sparse VAR idiosyncratic component</td><td>Consistency of the number and locations in both components; no error control on the count</td><td><span class="tag">abstract</span> <span class="tag">code</span></td><td>The idiosyncratic statistic in <code>idio.seg</code> is <code>max|ΔΓ(1..d) − ΔΓ(0)β|</code>, a Yule–Walker residual at the local VAR coefficients. With β ≈ 0, as for daily residual returns, a change in contemporaneous correlation barely moves it. This is a mismatch of target (VAR transition, not contemporaneous correlation) and of guarantee (consistency, not coverage).</td></tr>
+<tr><td>Wang, Yu, Rinaldo, Bernoulli 27 (2021)</td><td>Independent sub-Gaussian vectors; κ = smallest operator-norm covariance change</td><td>WBSIP localization error ≍ B<sup>4</sup>κ<sup>−2</sup>log n (minimax up to log); impossible if Δ ≲ B<sup>4</sup>pκ<sup>−2</sup></td><td><span class="tag">abstract</span> <span class="tag">code</span></td><td>Point estimation of every change, with a hand-set threshold (package example: 1.5√(p log n)). A k-group rise D has ‖ΔΣ‖<sub>op</sub> ≈ (k−1)D, so the method pays p where a sparse scan pays k log(ep/k). No δ. Needs an independent copy X′, which on real data means an odd/even split.</td></tr>
+<tr><td>Moen (2024/25)</td><td>Single change in variance or covariance</td><td>Exact minimax testing rate for p = 1; lower bound in operator norm with s-sparse eigenvalues; a feasible test</td><td><span class="tag">abstract</span></td><td>Single change, any size. It is the benchmark rate for detecting one onset, not for counting relevant episodes.</td></tr>
+<tr><td>Arias-Castro, Bubeck, Lugosi, Bernoulli 21 (2015)</td><td>Σ = I against a k-subset with positive correlation</td><td>Upper and lower detection bounds; generalised likelihood ratio (scan) test and alternatives</td><td><span class="tag">abstract</span> exact boundary unread</td><td>One sample with a null baseline; no time dimension, threshold or count. It supplies the scan statistic and the template for the onset lower bound (Conjecture 2).</td></tr>
+<tr><td>Dette, Wu, Zhou, Stat. Sinica 29 (2019)</td><td>Relevant change (|Δ| &gt; δ) in (lag-)correlation; non-stationary variances</td><td>Asymptotic test of a relevant change</td><td><span class="tag">abstract</span></td><td>Closest precedent for "relevant correlation change", but for a low-dimensional series and a single change. The related Dette–Wu "mass excess" formulation (relevance relative to a reference level, for a mean) <span class="tag">recalled</span> is the closest precedent for the excursion target.</td></tr>
+<tr><td>Frick, Munk, Sieling: SMUCE (JRSSB 2014)</td><td>Piecewise-constant exponential-family parameter</td><td><span class="m">P(K̂ &gt; K) ≤ α</span></td><td><span class="tag">recalled</span></td><td>The original lower-bound-on-count guarantee, for any change in a one-parameter model.</td></tr>
+<tr><td>Fryzlewicz: NSP (2020–24)</td><td>Linear models with given regressors</td><td>Disjoint intervals, each containing ≥ 1 change, jointly with probability ≥ 1 − α; finite sample</td><td><span class="tag">abstract</span></td><td>The number of intervals is a lower bound for <span class="m">K<sub>any</sub></span>. The disjointness device prevents double counting and is reused in CERT.</td></tr>
+<tr><td>Jang, Walther: Bonferroni triplets / LBD (2024)</td><td>Changes in a sequence</td><td>Finite-sample existence guarantees, simultaneous location intervals, and a lower confidence bound on the count; notes there is no non-trivial upper bound</td><td><span class="tag">abstract</span></td><td>Same structure as NSP, for any change.</td></tr>
+<tr><td>Hore, Ramdas, arXiv 2609.08234 (2026)</td><td>Segments exchangeable within, independent across</td><td>Any distribution-free <i>upper</i> bound is trivial. CLOCC gives a finite-sample valid <i>lower</i> bound from conformal p-values</td><td><span class="tag">abstract</span> id exists; title and authors confirmed via search</td><td>Counts every distributional change, so a change in residual volatility alone counts. Its impossibility result implies our target needs functional-specific assumptions. It is a strong baseline for the validity column, and is expected to overcount for our target.</td></tr>
+</tbody></table></div>
+
+<h3>Approach 1: segment, then test group-level change at each candidate date</h3>
+<div class="two"><div>
+<p><b>Valid?</b> For <span class="m">K<sub>δ</sub></span>, only under three conditions. (i) Selection is handled, by TUNE-type uniform thresholds, sample splitting or data fission. (ii) The test windows of distinct reported dates are disjoint, otherwise two τ̂ near one break both count. (iii) Every test window contains at most one break of <i>any</i> size. Condition (iii) is the problem: the window test is exactly valid for its own hypothesis, "contrast ≤ δ", but the contrast adds up every jump inside the window.</p>
+<p><b>Theory or implementation?</b> Theory. I gave the procedure the true first break and the true group and used a valid bootstrap test, so nothing about the implementation is left to blame. Adding the spacing assumption restores validity, but §3 shows the data cannot verify it when the middle regime is short.</p>
+</div><div>
+<div class="scroll"><table><thead><tr><th class="n">window h</th><th class="n">gap m</th><th class="n">P(certify), truth K<sub>δ</sub>=0</th><th class="n">power, one 0.12 jump</th></tr></thead><tbody id="t-win"></tbody></table></div>
+<p class="cap">Run: <code>window_overcount.py</code>, seed 7, 300 reps, k = 10, base 0.05, one-sided basic bootstrap (B = 300), α = 0.05. The first column should be ≤ 0.05.</p>
+</div></div>
+<p><b>For <span class="m">N<sub>δ,η</sub></span>,</b> the same approach is valid once each candidate segment is compared with the <i>fixed reference</i> rather than with its neighbour, and once calibration is simultaneous over every segment the segmentation could have proposed. Fixed blocks make that set explicit.</p>
+
+<h3>Approach 2: simultaneous confidence set for the path, then the smallest count</h3>
+<p class="txt"><b>Valid</b> for any target by construction: if the true path is in C, <span class="m">min<sub>C</sub> count ≤ true count</span>. <b>For <span class="m">K<sub>δ</sub></span> it is uninformative.</b> A jump of size D is replaced in C by a staircase of ⌈D/δ⌉ sub-δ steps whenever C cannot locate the jump to within ⌈D/δ⌉ − 1 time points. For D = 0.12 and δ = 0.10, that means whenever C cannot pin the break to a single day, which no confidence set based on daily data can do. Then L = 0. Restricting C to piecewise-constant paths with minimum spacing Δ makes L informative, but that is the same untestable assumption as approach 1. This is a limitation of the theory: <span class="m">K<sub>δ</sub></span> takes the value 0 arbitrarily close to any path. <b>For <span class="m">N<sub>δ,η</sub></span> it is informative and computable:</b> upcrossings survive staircases, and the minimum over a band equals the number of alternations between certified-above and certified-below blocks. That is the procedure proposed in §3.</p>
+</div></section>
+
+<section class="band" id="theory"><div class="w">
+<h2>3. The smallest result first, then the theory proposal</h2>
+<div class="box txt">
+<p><b>Proposition 1 (established; Le Cam two-point, standard technique).</b> Take a known group of k assets, Gaussian independent days, and base correlation ρ<sub>0</sub>. Let P<sub>0</sub> be the path ρ<sub>0</sub> → ρ<sub>0</sub>+a → ρ<sub>0</sub>+2a, with jumps m days apart and a &lt; δ &lt; 2a, so <span class="m">K<sub>δ</sub> = 0</span>. Let P<sub>1</sub> be ρ<sub>0</sub> → ρ<sub>0</sub>+2a at the first date, so <span class="m">K<sub>δ</sub> = 1</span>. The two laws differ only on the m middle days. Hence any L with <span class="m">P<sub>0</sub>(L ≥ 1) ≤ α</span> satisfies</p>
+<p class="m" style="text-align:center">P<sub>1</sub>(L ≥ 1) ≤ α + TV(P<sub>0</sub><sup>m</sup>, P<sub>1</sub><sup>m</sup>) ≤ α + (1 − BC<sup>2m</sup>)<sup>1/2</sup>,</p>
+<p>where BC is the one-day Bhattacharyya coefficient. Expanding the KL divergence over the eigenvalues of the equicorrelation block gives <span class="m">KL<sub>1</sub> ≈ (k−1)a²/(4(1−ρ)²) + O(1)·(a/(ρ+1/(k−1)))²</span>. Non-trivial power therefore requires <span class="m">m ≳ 4(1−ρ)²/((k−1)a²)</span>. Long outer regimes do not help. The minimum-spacing condition must hold around <i>sub-threshold</i> breaks too, and it cannot be dropped from any theorem about <span class="m">K<sub>δ</sub></span>.</p>
+</div>
+<div class="scroll"><table><thead><tr><th class="n">k</th><th class="n">KL/day</th><th>bound</th><th class="n">m=5</th><th class="n">10</th><th class="n">20</th><th class="n">40</th><th class="n">80</th><th class="n">160</th><th class="n">320</th></tr></thead><tbody id="t-lecam"></tbody></table></div>
+<p class="cap">Run: <code>lecam.py</code>, seed 20261210; ρ<sub>0</sub> = 0.05, a = 0.06, α = 0.05; oracle Neyman–Pearson power from 4,000 draws per cell. The oracle knows the group, dates and levels; real procedures do worse. The unknown-group version is harder still, although the long outer regimes reveal the group.</p>
+
+<h3>Theory proposal (one page)</h3>
+<div class="two"><div>
+<p><b>Model.</b> As in §1. Stage 1: B known; e<sub>t</sub> independent, sub-Gaussian (ψ<sub>2</sub> ≤ K), Λ<sub>t</sub> constant within blocks; <span class="m">R<sub>t</sub></span> arbitrary, with no piecewise-constancy needed. Stage 2: B̂ from the reference window, with physical-dependence or β-mixing residuals.</p>
+<p><b>Estimand.</b> <span class="m">N<sub>δ,η</sub>(w)</span> as defined in §1.</p>
+<p><b>Procedure CERT(α).</b> Let <span class="m">Ê<sub>b</sub> = Ĉ(W<sub>b</sub>) − Ĉ(W<sub>0</sub>)</span>. Let U be any function with <span class="m">U(A) ≥ max<sub>|S|=k</sub>⟨A⟩<sub>S</sub></span>: the exact maximum, an LP or SDP relaxation, or the row-sum bound. Let <span class="m">ĉ<sub>α</sub></span> be the (1−α) bootstrap quantile of <span class="m">max<sub>b</sub> max{U(Δ*<sub>b</sub>), U(−Δ*<sub>b</sub>)}</span>, with <span class="m">Δ*<sub>b</sub> = Ê*<sub>b</sub> − Ê<sub>b</sub></span> and the reference resampled jointly. Block b is <i>above</i> if <span class="m">⟨Ê<sub>b</sub>⟩<sub>Ŝ<sub>b</sub></sub> &gt; δ + ĉ</span> for any data-chosen Ŝ<sub>b</sub>, including a heuristic one. It is <i>below</i> if <span class="m">U(Ê<sub>b</sub>) &lt; δ − η − ĉ</span>; a heuristic is never allowed here. L counts above-blocks that follow the start or a below-block.</p>
+<p><b>Theorem 1 (validity; established modulo step ⋆).</b> If <span class="m">P(max<sub>b</sub> sup<sub>S</sub>|⟨Ê<sub>b</sub> − E<sub>b</sub>⟩<sub>S</sub>| &gt; ĉ) ≤ α + ε<sub>T</sub></span> (⋆), then <span class="m">P(L &gt; N) ≤ α + ε<sub>T</sub></span>. <i>Proof.</i> On the event G in (⋆): above implies <span class="m">M<sub>b</sub> ≥ ⟨E<sub>b</sub>⟩<sub>Ŝ</sub> &gt; δ</span>. Below implies <span class="m">M<sub>b</sub> ≤ max<sub>S</sub>⟨Ê<sub>b</sub>⟩<sub>S</sub> + ĉ ≤ U(Ê<sub>b</sub>) + ĉ &lt; δ − η</span>. Each counted above-block is separated from the previous one by a true dip, so it starts a new episode. Hence L ≤ N, with no spacing, no piecewise constancy and no double counting.</p>
+</div><div>
+<p><b>Step ⋆ is the first non-trivial unresolved step.</b> The index set has size <span class="m">2m·C(p,k)</span>. Standard high-dimensional bootstrap rates need <span class="m">(k log p + log m)<sup>7</sup> ≪ w</span>, which fails badly for k = 8, p = 49. What is needed is a Gaussian approximation for the supremum of k-subset averages of <i>correlation-difference</i> matrices, which are quadratic forms with level-dependent variances, uniform over blocks, with estimated factors and serial dependence. A finite-sample fallback for Gaussian residuals with known B is to combine Hanson–Wright with a union bound; this is valid but conservative.</p>
+<p><b>Conjecture 2 (detection; heuristic derivation and simulation support).</b> An episode is detected if some block has <span class="m">M<sub>b</sub> ≥ δ + γ</span> with</p>
+<p class="m" style="text-align:center">γ ≳ √(log(ep/k)/(k w)) + (ρ̄<sub>S</sub> + 1/k)·√(log(m/α)/w),</p>
+<p>and an episode's end is certified if some block has <span class="m">M<sub>b</sub> ≤ δ − η − ĉ − g<sub>U</sub></span>, where g<sub>U</sub> is the relaxation gap of U on noise. Dimension enters only through log(ep/k). The benefit from k saturates at the correlation-level floor once <span class="m">k ≳ log(ep/k)/ρ̄<sup>2</sup></span>. An episode shorter than a block is diluted by its fraction ℓ/w of the block; dyadic multi-resolution blocks would adapt at a cost of order log(#scales). The first term matches the union-bound computation: predicted 0.145 vs simulated 0.145 at k = 5, and 0.106 vs 0.108 at k = 8. The matching onset lower bound should follow by adapting Arias-Castro–Bubeck–Lugosi to two samples with a non-zero baseline.</p>
+<p><b>Conjecture 3 (the possible JASA/AoS hook).</b> Every poly-time valid U satisfies <span class="m">g<sub>U</sub> ≳ √k</span> × the exact noise sup when k ≪ √p. Entrywise-max, row-sum and k-sparse-eigenvalue SDP bounds all scale like √(log p / w) rather than √(log(ep/k)/(k w)). If so, certifying the <i>end</i> of an episode is computationally harder than certifying its start: a planted-dense-subgraph-type gap that appears in the count.</p>
+</div></div>
+</div></section>
+
+<section class="band" id="comp"><div class="w">
+<h2>4. Does computation limit the statistical result?</h2>
+<p class="txt">The problem is <span class="m">max z′Âz</span> over <span class="m">z ∈ {0,1}<sup>p</sup>, Σz = k</span>, reported as the group's average entry. Solvers: exhaustive enumeration; exact MILP (HiGHS, McCormick linearisation plus degree equalities <span class="m">Σ<sub>ℓ</sub>y<sub>iℓ</sub> = (k−1)z<sub>i</sub></span>, 1 thread, 30 s limit); its LP relaxation, which is a valid upper bound; the row-sum bound; greedy; and greedy plus spectral start, 10 restarts and 1-swap local search.</p>
+<div class="scroll"><table><thead><tr><th class="n">k</th><th class="n">D</th><th class="n">enum s</th><th class="n">MILP s</th><th class="n">LS s</th><th class="n">optimum</th><th class="n">sd(opt)</th><th class="n">gap greedy</th><th class="n">gap LS</th><th class="n">LS = opt</th><th class="n">LP − opt</th><th class="n">row − opt</th><th class="n">Jaccard(opt, G)</th><th class="n">MILP proven</th></tr></thead><tbody id="t-bench"></tbody></table></div>
+<p class="cap">Run: <code>dks_bench.py 12</code>, seed 11; p = 49, two windows of n = 250 days, base 0.05, planted group of size k with rise D; medians for times, means otherwise. At k = 12 and D = 0, the MILP did not prove optimality within 30 s in 3/12 cases, and local search found a slightly better solution than the time-limited MILP (mean gap −0.0014).</p>
+<h3>How critical values are computed, and what an approximate solver does to validity</h3>
+<div class="two"><div>
+<p><b>Observed statistic.</b> <span class="m">T = ⟨Â⟩<sub>Ŝ</sub></span> for any feasible Ŝ is valid against a critical value that bounds <span class="m">sup<sub>S</sub>(Â − A)</span>, because <span class="m">⟨A⟩<sub>Ŝ</sub> ≤ δ</span> under the null. Missing the optimum costs power only through the gap: about 2·10<sup>−4</sup> for local search and 0.01 for greedy, against a sampling sd of 0.007–0.04.</p>
+<p><b>Calibration</b> is a separate step. ĉ is the bootstrap quantile of <span class="m">sup<sub>S</sub>(Â* − Â)</span>. A heuristic <i>under</i>-estimates each supremum, so ĉ is too small and the test anti-conservative. An upper bound keeps it valid, at a cost in power. A null-simulated (Monte Carlo) calibration of a <i>fixed</i> heuristic statistic would be exact for a simple null, but our null is composite (max D ≤ δ), so the centred-sup route is needed.</p>
+</div><div>
+<div class="scroll"><table><thead><tr><th>calibration solver</th><th class="n">mean ĉ</th><th class="n">coverage failure (D=.10/.30/.40)</th><th class="n">power D=.30</th></tr></thead><tbody id="t-cal"></tbody></table></div>
+<p class="cap">Run: <code>calib.py 400</code>, seed 3; p = 20, k = 4 (exhaustive search is cheap), n = 250 per window, B = 200, δ = 0.10, α = 0.05. Coverage failure is <span class="m">P(sup<sub>S</sub>(Â − A) &gt; ĉ)</span>, nominal 0.05. Power uses the exact observed statistic; with greedy or local search as the observed solver, power is 0.782 and 0.787. Size at the boundary null D = δ was 0.000 for every combination, because the sup-calibration is conservative for a composite null.</p>
+</div></div>
+<h3>Quantum: is there a regime where it could help?</h3>
+<p class="txt">A benchmark is justified only where (a) the data contain enough signal and (b) a strong classical method misses it within budget. At p = 49, (b) fails: the exact MILP certifies, and local search is essentially exact. Where (b) could hold (p ≳ 500 stocks, k ≥ 20, so C(p,k) &gt; 10<sup>35</sup>), the component that fails is the <i>valid upper bound</i> needed for calibration and end-of-episode certification. Annealers, QAOA and other samplers return feasible points, which are lower bounds, and the observed statistic does not need better ones. Grover-type exhaustive search offers a quadratic speed-up with certification, but still needs about 10<sup>17</sup> oracle calls at that scale, on fault-tolerant hardware. A QUBO encoding establishes only that a solver <i>applies</i>. Here no metric (detections at equal cost, or cost at equal detections) moves, because the binding constraint is the noise floor (chart). <b>Decision: drop.</b> Reopen only if a quantum method produces <i>certified dual bounds</i> for k-subgraph problems that beat the SDP or LP gap on noise matrices at equal wall-clock and energy, including encoding, embedding, repeated sampling and classical post-processing.</p>
+</div></section>
+
+<section class="band" id="exp"><div class="w">
+<h2>5. Experiments: four cases, reproduction and a real-data plan</h2>
+<p class="txt">Setting: p = 49, q = 3 known factors, T = 3,000 days, k = 8, a 500-day reference, and ten 250-day blocks; α = 0.05, B = 200, 100 reps per row, seed 1000·case + rep (common random numbers). "Brief" scale: δ = 0.10, η = 0.05, a single jump of 0.12 against 0.06 + 0.06. "Detectable" scale: δ = 0.25, η = 0.10, 0.40 against 0.20 + 0.20. Case 2 multiplies factor volatility by 2.5 at day 1,500.</p>
+<div class="scroll"><table><thead><tr><th>scale</th><th class="n">case</th><th>residuals</th><th class="n">true N</th><th class="n">K<sub>δ</sub></th><th class="n">P(L &gt; N)</th><th class="n">P(L ≥ 1)</th><th class="n">E[L]</th><th class="n">|loc| days</th><th class="n">ĉ</th></tr></thead><tbody id="t-cases"></tbody></table></div>
+<p class="cap" id="cases-note"></p>
+<h3>Existing implementations on one replicate of each case (detectable scale)</h3>
+<div class="scroll"><table><thead><tr><th class="n">case</th><th>truth (residual-correlation breaks)</th><th>fvar.seg common</th><th>fvar.seg idio</th><th>WBSIP.cov raw</th><th>WBSIP.cov residuals</th></tr></thead><tbody id="t-r"></tbody></table></div>
+<p class="cap" id="r-note"></p>
+
+<h3>French 49-industry daily portfolios: feasibility design (not run)</h3>
+<p class="txt">The data library host was blocked from this session, so nothing below has been run. <b>Data:</b> 49 value-weighted industry portfolios, daily from July 1963, recoding −99.99 as missing, with the daily Fama–French 5 factors plus momentum from the same library. <b>Residuals:</b> the model in force, with B re-estimated each December on the trailing 756 days and applied out of sample for the next year, devolatilised by a per-industry EWMA (λ = 0.94). <b>Grid (prespecified):</b> k ∈ {5, 8}, δ ∈ {0.10, 0.15}, η = δ/2, w ∈ {63, 125, 250}, α = 0.05, and a moving-block bootstrap with blocks of 10 days (5 and 20 for sensitivity). <b>Go/no-go:</b> report L for each cell. If L = 0 at δ = 0.10 for every k and every w ≤ 250, stop. <b>Persistence validation, fixed in advance:</b> for each certified-above block, test the <i>same</i> group Ŝ on the following block, which certification did not use, for elevation &gt; δ/2. Compare against two placebos: random groups of size k, and the full pipeline on series with blocks permuted in time, which keeps marginals and destroys timing. <b>Events</b> (Oct 1987, LTCM 1998, 2000–01, Aug 2007, Sep–Dec 2008, Mar 2020) are reported as context overlap only, never as validation. At p = 49 the exact MILP is affordable for every observed block, so only the bootstrap sup uses the upper bound.</p>
+</div></section>
+
+<section class="band" id="repro"><div class="w">
+<h2>Reproduction: commands, seeds, outputs</h2>
+<p class="txt">Everything ran in a Linux container: Python 3 (NumPy 2.5.3, SciPy 1.18.1, highspy) and R from Ubuntu packages. <code>fvarseg</code> was installed from <code>git clone github.com/haeran-cho/fvarseg</code>. <code>WBSIP.cov</code> was sourced from the CRAN GitHub mirror of <code>changepoints</code> 1.1.0 (<code>R/HD_covariance.R</code>, <code>R/general_functions.R</code>) because CRAN was blocked. Run the scripts from <code>code/</code>.</p>
+<div style="display:flex;justify-content:flex-end"><button class="cp" id="cpb">Copy commands</button></div>
+<pre id="cmds">python3 lecam.py                 # seed 20261210  -> Le Cam table (§3)
+python3 window_overcount.py      # seed 7         -> approach-1 overcount (§2)
+python3 dks_bench.py 12          # seed 11        -> solver benchmark (§4)
+python3 calib.py 400             # seed 3         -> calibration validity (§4)
+python3 noisefloor.py            # seed 5         -> chart data
+python3 cases.py 100             # seeds 1000*case+rep -> four cases (§5); writes ../data/*.csv
+Rscript repro.R ..               # fvarseg README example (seed 123) + fvar.seg / WBSIP.cov on ../data</pre>
+<p class="cap">The output of each run appears in the tables above verbatim (R comparison: <code>SKIP_README=1 Rscript repro.R ..</code> after the README run), rounded as printed by the scripts. The <code>fvarseg</code> README example (<code>sim.data(n=2000, p=100, q=2, d=1, cp.common=1:3/4, cp.idio=c(3,5)/8, seed=123)</code>) estimated common breaks at 464, 1013, 1501 (truth 500, 1000, 1500) and idiosyncratic breaks at 764, 1250 (truth 750, 1250), in 117.6 s.</p>
+</div></section>
+</main>
+
+<script>
+{
+const lecam={2:[.0019,[.12,.15,.19,.24,.32,.43,.56],[.06,.07,.09,.09,.14,.18,.28]],5:[.0106,[.21,.28,.37,.49,.64,.81,.96],[.10,.13,.17,.24,.37,.60,.85]],10:[.0245,[.30,.39,.52,.68,.85,.98,1],[.13,.19,.27,.42,.65,.89,.99]],20:[.0460,[.39,.51,.67,.83,.97,1,1],[.20,.26,.42,.60,.86,.99,1]],49:[.0914,[.51,.66,.83,.97,1,1,1],[.26,.40,.63,.86,.99,1,1]]};
+document.getElementById('t-lecam').innerHTML=Object.entries(lecam).map(([k,[kl,ub,pw]])=>`<tr><td class="n" rowspan="2">${k}</td><td class="n" rowspan="2">${kl.toFixed(4)}</td><td>upper bound on any valid L</td>${ub.map(v=>`<td class="n">${v.toFixed(2)}</td>`).join('')}</tr><tr><td>oracle NP power</td>${pw.map(v=>`<td class="n">${v.toFixed(2)}</td>`).join('')}</tr>`).join('');
+const win=[[125,20,.087,.157],[125,60,.043,.173],[250,20,.173,.223],[250,60,.073,.203],[500,20,.290,.283],[500,60,.203,.337],[1000,20,.500,.553],[1000,60,.420,.520],[2000,20,.727,.797],[2000,60,.670,.773]];
+document.getElementById('t-win').innerHTML=win.map(r=>`<tr><td class="n">${r[0]}</td><td class="n">${r[1]}</td><td class="n ${r[2]>.06?'bad':''}">${r[2].toFixed(3)}</td><td class="n">${r[3].toFixed(3)}</td></tr>`).join('');
+const bench=[[5,0,.13,1.70,.003,.145,.011,.0158,.0002,'92%',.027,.062,'–','12/12'],[5,.1,.13,1.83,.002,.154,.014,.0106,0,'100%',.027,.065,.12,'12/12'],[5,.2,.12,.07,.003,.202,.036,.0113,0,'100%',.007,.034,.89,'12/12'],[8,0,null,5.62,.039,.108,.007,.0093,.0001,'92%',.034,.068,'–','12/12'],[8,.1,null,3.78,.075,.114,.011,.0107,.0001,'92%',.029,.065,.41,'12/12'],[8,.2,null,.13,.110,.186,.042,.0056,0,'100%',.004,.029,.98,'12/12'],[12,0,null,24.51,.110,.080,.016,.0038,-.0014,'83%',.038,.069,'–','9/12'],[12,.1,null,3.90,.114,.105,.012,.0070,0,'100%',.021,.052,.74,'12/12'],[12,.2,null,.13,.113,.204,.019,0,0,'100%',0,.016,1.00,'12/12']];
+const f=(v,d)=>v===null?'–':typeof v==='string'?v:v.toFixed(d);
+document.getElementById('t-bench').innerHTML=bench.map(r=>`<tr>${[r[0],f(r[1],2),f(r[2],2),f(r[3],2),f(r[4],3),f(r[5],3),f(r[6],3),f(r[7],4),f(r[8],4),r[9],f(r[10],3),f(r[11],3),typeof r[12]==='number'?r[12].toFixed(2):r[12],r[13]].map(v=>`<td class="n">${v}</td>`).join('')}</tr>`).join('');
+const cal=[['exact (enumeration)',.165,'.030 / .045 / .052',.787,''],['greedy',.161,'.045 / .085 / .065',.802,'bad'],['local search',.165,'.030 / .045 / .052',.787,''],['row-sum upper bound',.207,'.000 / .003 / .000',.403,'ok']];
+document.getElementById('t-cal').innerHTML=cal.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1].toFixed(3)}</td><td class="n ${r[4]}">${r[2]}</td><td class="n">${r[3].toFixed(3)}</td></tr>`).join('');
+const cases=[["brief", 1, "known B", 0, 0, 0.0, 0.0, 0.0, null, 0.183], ["brief", 1, "estimated B", 0, 0, 0.0, 0.0, 0.0, null, 0.183], ["brief", 2, "known B", 0, 0, 0.0, 0.0, 0.0, null, 0.183], ["brief", 2, "estimated B", 0, 0, 0.0, 0.0, 0.0, null, 0.183], ["brief", 2, "raw returns", 0, 0, 1.0, 1.0, 1.0, null, 0.194], ["brief", 3, "known B", 1, 1, 0.0, 0.0, 0.0, null, 0.184], ["brief", 3, "estimated B", 1, 1, 0.0, 0.0, 0.0, null, 0.184], ["brief", 4, "known B", 1, 0, 0.0, 0.0, 0.0, null, 0.184], ["brief", 4, "estimated B", 1, 0, 0.0, 0.0, 0.0, null, 0.184], ["detectable", 1, "known B", 0, 0, 0.0, 0.0, 0.0, null, 0.183], ["detectable", 1, "estimated B", 0, 0, 0.0, 0.0, 0.0, null, 0.183], ["detectable", 2, "known B", 0, 0, 0.0, 0.0, 0.0, null, 0.183], ["detectable", 2, "estimated B", 0, 0, 0.0, 0.0, 0.0, null, 0.183], ["detectable", 2, "raw returns", 0, 0, 0.28, 0.28, 0.28, null, 0.194], ["detectable", 3, "known B", 1, 1, 0.0, 0.46, 0.46, 505.4, 0.185], ["detectable", 3, "estimated B", 1, 1, 0.0, 0.45, 0.45, 500.0, 0.185], ["detectable", 4, "known B", 1, 0, 0.0, 0.4, 0.4, 312.5, 0.185], ["detectable", 4, "estimated B", 1, 0, 0.0, 0.37, 0.37, 297.3, 0.185]];
+document.getElementById('t-cases').innerHTML=cases.map(r=>`<tr><td>${r[0]}</td><td class="n">${r[1]}</td><td>${r[2]}</td><td class="n">${r[3]}</td><td class="n">${r[4]}</td><td class="n ${r[5]>.06?'bad':''}">${r[5].toFixed(3)}</td><td class="n">${r[6].toFixed(3)}</td><td class="n">${r[7].toFixed(2)}</td><td class="n">${r[8]===null?'–':r[8].toFixed(0)}</td><td class="n">${r[9].toFixed(3)}</td></tr>`).join('');
+document.getElementById('cases-note').textContent="Validity: P(L > N) = 0 in every factor-adjusted row (conservative, as expected with upper-bound calibration). Without factor adjustment, a pure rise in factor volatility (case 2, raw returns) gives a false episode in 100% (brief) and 28% (detectable) of runs. Informativeness: at the brief's scale nothing is ever certified, because the 0.02 excess over \u03b4 is far below \u0109 \u2248 0.18. At the detectable scale (true elevation 0.40 against a certification threshold \u03b4 + \u0109 \u2248 0.435), power is 0.37\u20130.46, and the first certification lands about 1\u20132 blocks (300\u2013500 days) after onset because only an upward fluctuation crosses. Case 4 counts as one episode, as the excursion target requires (K_\u03b4 would be 0). Estimated B (full-sample OLS) behaves like known B here; a reference-window B\u0302 with volatile factors was not tested.";
+const rr=[[1, "none", "none", "none", "144, 352, 444, 512, 578, 682, 750, 818, 884, 950, 1026, 1128, 1228, 1398, 1516, 1594, 1766, 2244, 2462, 2604", "none"], [2, "none (factor vol \u00d72.5 at 1500)", "1502, 2359, 1964, 2661", "1628, 2059", "104, 300, 552, 948, 1018, 1096, 1200, 1284, 1396, 1498", "none"], [3, "1500", "1700, 2001, 2373", "none", "196, 274, 342, 460, 528, 656, 734, 918, 990, 1104, 1330, 1444, 1520, 1634, 1730, 2622", "1500"], [4, "1000, 2000", "none", "none", "192, 272, 372, 444, 688, 760, 864, 938, 1034, 1142, 1220, 1298, 1426, 1496, 1592, 1856, 2034", "1068, 1904"]];
+document.getElementById('t-r').innerHTML=rr.map(r=>`<tr>${r.map((v,i)=>`<td${i==0?' class="n"':''}>${v}</td>`).join('')}</tr>`).join('');
+document.getElementById('r-note').textContent="Run: repro.R, set.seed(2026), one replicate per case (seed 1000\u00b7case). WBSIP.cov: odd/even day split for X and X\u2032, M = 60 wild intervals, minimum spacing 25, threshold 1.5\u221a(p log n) from the package example; tree pruning reimplemented because thresholdBS needs the unavailable data.tree package. fvar.seg defaults on raw returns, 31\u2013103 s per case; WBSIP.cov 19\u201332 min per case (pure R loops). Reading: on residuals, WBSIP.cov finds any-size changes accurately (case 3: 1500; case 4: 1068 and 1904), so it counts 2 in case 4, where K_\u03b4 = 0 and N = 1. On raw returns its uncalibrated threshold over-segments (10\u201320 breaks). fvar.seg's idiosyncratic stage never reacts to the pure residual-correlation changes; in case 3 the 8-asset rise appears as common-component breaks at 1700, 2001 and 2373 (truth 1500), and in case 2 it adds false breaks around the correct 1502.";
+
+const nf={w:[21,63,125,250,500,1000],ex:{5:[.485,.269,.192,.145,.110,.089],8:[.377,.207,.144,.107,.083,.065],12:[.307,.166,.115,.079,.064,.050]},ub:{5:[.547,.333,.243,.188,.148,.123],8:[.463,.281,.205,.157,.125,.104],12:[.398,.241,.174,.130,.104,.087]}};
+const s=document.getElementById('s1'),cs=getComputedStyle(document.documentElement);
+const col={5:'#d4662a',8:'#3d86c6',12:'#6b9a2e'};
+function draw(){
+ const W=s.clientWidth,H=s.clientHeight,narrow=W<520,ml=narrow?40:52,mr=narrow?44:70,mt=14,mb=40;
+ const lx=v=>ml+(Math.log(v)-Math.log(18))/(Math.log(1150)-Math.log(18))*(W-ml-mr);
+ const y0=.1,y1=.7,ly=v=>mt+(y1-v)/(y1-y0)*(H-mt-mb);
+ const ink=cs.getPropertyValue('--ink'),sl=cs.getPropertyValue('--sl'),ln=cs.getPropertyValue('--ln');
+ let g='';
+ for(const t of [.1,.2,.3,.4,.5,.6,.7]){g+=`<line x1="${ml}" x2="${W-mr}" y1="${ly(t)}" y2="${ly(t)}" stroke="${ln}"/><text x="${ml-6}" y="${ly(t)+4}" text-anchor="end" font-size="12" fill="${sl}">${t.toFixed(1)}</text>`}
+ for(const w of nf.w){if(narrow&&(w==125||w==500))continue;g+=`<text x="${lx(w)}" y="${H-mb+18}" text-anchor="middle" font-size="12" fill="${sl}">${w}</text>`}
+ g+=`<text x="${(ml+W-mr)/2}" y="${H-4}" text-anchor="middle" font-size="12" fill="${sl}">block length w, trading days (log scale)</text>`;
+ g+=`<line x1="${lx(63)}" x2="${lx(63)}" y1="${mt}" y2="${H-mb}" stroke="${sl}" stroke-dasharray="2 3"/><text x="${lx(63)+4}" y="${mt+12}" font-size="12" fill="${sl}">quarter</text>`;
+ g+=`<line x1="${ml}" x2="${W-mr}" y1="${ly(.12)}" y2="${ly(.12)}" stroke="${ink}" stroke-width="1.5"/><text x="${ml+6}" y="${ly(.12)-6}" font-size="12" fill="${ink}">brief's jump, 0.12</text>`;
+ for(const k of [5,8,12]){
+  const pe=nf.w.map((w,i)=>`${lx(w)},${ly(.1+nf.ex[k][i])}`).join(' '),pu=nf.w.map((w,i)=>`${lx(w)},${ly(.1+nf.ub[k][i])}`).join(' ');
+  g+=`<polyline points="${pe}" fill="none" stroke="${col[k]}" stroke-width="2.5"/><polyline points="${pu}" fill="none" stroke="${col[k]}" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+  g+=`<text x="${W-mr+6}" y="${ly(.1+nf.ex[k][5])+(k==5?-4:k==12?10:4)}" font-size="12.5" font-weight="700" fill="${col[k]}">k = ${k}</text>`;
+ }
+ s.innerHTML=g;
+}
+const ro=new ResizeObserver(draw);ro.observe(s);
+document.getElementById('cpb').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(document.getElementById('cmds').textContent);e.target.textContent='Copied'}catch(_){e.target.textContent='Select and copy'}});
+}
+</script>
+</body>
+</html>

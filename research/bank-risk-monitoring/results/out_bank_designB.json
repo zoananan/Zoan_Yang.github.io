@@ -1,0 +1,785 @@
+{
+ "config": {
+  "N": 200,
+  "K": 20,
+  "NG": 10,
+  "T": 64,
+  "t0": 24,
+  "t1": 32,
+  "alpha": 0.05,
+  "tau": 0.25,
+  "phi": 0.7,
+  "beta": 0.8,
+  "reps": 300,
+  "seed": 2027
+ },
+ "cases": {
+  "B1 stable mechanism (W=8)": {
+   "_frac_reps_group0_target_above_tau_pre_change": 0.01,
+   "group relative, factor-adjusted (proposed)": {
+    "false": 0.0,
+    "detect": 0.0,
+    "delay": null
+   },
+   "group mean, absolute target": {
+    "false": 0.0,
+    "detect": 0.0,
+    "delay": null
+   },
+   "group mean, independence variance (naive)": {
+    "false": 0.27666666666666667,
+    "detect": 0.18333333333333332,
+    "delay": 17.0
+   },
+   "risk-level monitor (flags rising Y)": {
+    "flag_group0": 0.0,
+    "flag_any": 0.0
+   }
+  },
+  "B2 risk rises via observed driver, model adapts (W=8)": {
+   "_frac_reps_group0_target_above_tau_pre_change": 0.006666666666666667,
+   "group relative, factor-adjusted (proposed)": {
+    "false": 0.0,
+    "detect": 0.0,
+    "delay": null
+   },
+   "group mean, absolute target": {
+    "false": 0.0,
+    "detect": 0.0,
+    "delay": null
+   },
+   "group mean, independence variance (naive)": {
+    "false": 0.21333333333333335,
+    "detect": 0.18,
+    "delay": 20.0
+   },
+   "risk-level monitor (flags rising Y)": {
+    "flag_group0": 1.0,
+    "flag_any": 1.0
+   }
+  },
+  "B3 unobserved group shift 1.5, slow learner (W=20)": {
+   "_episode_quarters_median": 17.0,
+   "_frac_reps_group0_target_above_tau_pre_change": 0.0,
+   "group relative, factor-adjusted (proposed)": {
+    "false": 0.0,
+    "detect": 1.0,
+    "delay": 2.0,
+    "before_end": 1.0
+   },
+   "group mean, absolute target": {
+    "false": 0.0,
+    "detect": 0.0033333333333333335,
+    "delay": 9.0,
+    "before_end": 0.0033333333333333335
+   },
+   "group mean, independence variance (naive)": {
+    "false": 0.39,
+    "detect": 0.9366666666666666,
+    "delay": 4.0,
+    "before_end": 0.9166666666666666
+   },
+   "risk-level monitor (flags rising Y)": {
+    "flag_group0": 1.0,
+    "flag_any": 1.0
+   }
+  },
+  "B3 unobserved group shift 1.5, W=8": {
+   "_episode_quarters_median": 7.0,
+   "_frac_reps_group0_target_above_tau_pre_change": 0.0033333333333333335,
+   "group relative, factor-adjusted (proposed)": {
+    "false": 0.0,
+    "detect": 0.9966666666666667,
+    "delay": 2.0,
+    "before_end": 0.9966666666666667
+   },
+   "group mean, absolute target": {
+    "false": 0.0,
+    "detect": 0.0,
+    "delay": null,
+    "before_end": 0.0
+   },
+   "group mean, independence variance (naive)": {
+    "false": 0.22333333333333333,
+    "detect": 0.67,
+    "delay": 3.0,
+    "before_end": 0.6
+   },
+   "risk-level monitor (flags rising Y)": {
+    "flag_group0": 1.0,
+    "flag_any": 1.0
+   }
+  },
+  "B3 unobserved group shift 1.5, fast learner (W=4)": {
+   "_episode_quarters_median": 4.0,
+   "_frac_reps_group0_target_above_tau_pre_change": 0.11,
+   "group relative, factor-adjusted (proposed)": {
+    "false": 0.0,
+    "detect": 0.49666666666666665,
+    "delay": 2.0,
+    "before_end": 0.49666666666666665
+   },
+   "group mean, absolute target": {
+    "false": 0.0,
+    "detect": 0.0,
+    "delay": null,
+    "before_end": 0.0
+   },
+   "group mean, independence variance (naive)": {
+    "false": 0.13,
+    "detect": 0.3333333333333333,
+    "delay": 3.0,
+    "before_end": 0.25666666666666665
+   },
+   "risk-level monitor (flags rising Y)": {
+    "flag_group0": 1.0,
+    "flag_any": 1.0
+   }
+  },
+  "B4 = B3(W=8) + AR(1) common shock rho=0.5": {
+   "_episode_quarters_median": 7.0,
+   "_frac_reps_group0_target_above_tau_pre_change": 0.016666666666666666,
+   "group relative, factor-adjusted (proposed)": {
+    "false": 0.0,
+    "detect": 0.9933333333333333,
+    "delay": 2.0,
+    "before_end": 0.9933333333333333
+   },
+   "group mean, absolute target": {
+    "false": 0.0,
+    "detect": 0.02,
+    "delay": 5.5,
+    "before_end": 0.016666666666666666
+   },
+   "group mean, independence variance (naive)": {
+    "false": 0.31666666666666665,
+    "detect": 0.7766666666666666,
+    "delay": 3.0,
+    "before_end": 0.6133333333333333
+   },
+   "risk-level monitor (flags rising Y)": {
+    "flag_group0": 1.0,
+    "flag_any": 1.0
+   }
+  },
+  "B4 = B3(W=8) + t3 heavy tails": {
+   "_episode_quarters_median": 7.0,
+   "_frac_reps_group0_target_above_tau_pre_change": 0.006666666666666667,
+   "group relative, factor-adjusted (proposed)": {
+    "false": 0.0,
+    "detect": 0.9933333333333333,
+    "delay": 2.0,
+    "before_end": 0.9933333333333333
+   },
+   "group mean, absolute target": {
+    "false": 0.0,
+    "detect": 0.0,
+    "delay": null,
+    "before_end": 0.0
+   },
+   "group mean, independence variance (naive)": {
+    "false": 0.37666666666666665,
+    "detect": 0.7533333333333333,
+    "delay": 3.0,
+    "before_end": 0.6666666666666666
+   },
+   "risk-level monitor (flags rising Y)": {
+    "flag_group0": 1.0,
+    "flag_any": 1.0
+   }
+  },
+  "B4 = B3(W=8) + 10% missing reports": {
+   "_episode_quarters_median": 7.0,
+   "_frac_reps_group0_target_above_tau_pre_change": 0.01,
+   "group relative, factor-adjusted (proposed)": {
+    "false": 0.0,
+    "detect": 0.9866666666666667,
+    "delay": 2.0,
+    "before_end": 0.9866666666666667
+   },
+   "group mean, absolute target": {
+    "false": 0.0,
+    "detect": 0.0,
+    "delay": null,
+    "before_end": 0.0
+   },
+   "group mean, independence variance (naive)": {
+    "false": 0.41,
+    "detect": 0.7233333333333334,
+    "delay": 3.0,
+    "before_end": 0.6666666666666666
+   },
+   "risk-level monitor (flags rising Y)": {
+    "flag_group0": 1.0,
+    "flag_any": 1.0
+   }
+  },
+  "B4 = B3(W=8) + 2-quarter horizon (interleaved monitor)": {
+   "_episode_quarters_median": 8.0,
+   "_frac_reps_group0_target_above_tau_pre_change": 0.013333333333333334,
+   "group relative, factor-adjusted (proposed)": {
+    "false": 0.0,
+    "detect": 0.8266666666666667,
+    "delay": 3.0,
+    "before_end": 0.8266666666666667
+   },
+   "group mean, absolute target": {
+    "false": 0.0,
+    "detect": 0.0,
+    "delay": null,
+    "before_end": 0.0
+   },
+   "group mean, independence variance (naive)": {
+    "false": 0.24,
+    "detect": 0.6633333333333333,
+    "delay": 4.0,
+    "before_end": 0.5733333333333334
+   },
+   "risk-level monitor (flags rising Y)": {
+    "flag_group0": 1.0,
+    "flag_any": 1.0
+   }
+  },
+  "B1t null + t3 tails + AR shock + 10% missing (W=8)": {
+   "_frac_reps_group0_target_above_tau_pre_change": 0.013333333333333334,
+   "group relative, factor-adjusted (proposed)": {
+    "false": 0.0,
+    "detect": 0.0,
+    "delay": null
+   },
+   "group mean, absolute target": {
+    "false": 0.0,
+    "detect": 0.0,
+    "delay": null
+   },
+   "group mean, independence variance (naive)": {
+    "false": 0.43666666666666665,
+    "detect": 0.5666666666666667,
+    "delay": 14.0
+   },
+   "risk-level monitor (flags rising Y)": {
+    "flag_group0": 0.0,
+    "flag_any": 0.0
+   }
+  },
+  "B5 system-wide unobserved shift 1.5 (W=20)": {
+   "_episode_quarters_median": 0.0,
+   "_frac_reps_group0_target_above_tau_pre_change": 0.0,
+   "group relative, factor-adjusted (proposed)": {
+    "false": 0.0,
+    "detect": 0.0,
+    "delay": null,
+    "before_end": 0.0
+   },
+   "group mean, absolute target": {
+    "false": 0.0,
+    "detect": 0.0033333333333333335,
+    "delay": 5.0,
+    "before_end": 0.0
+   },
+   "group mean, independence variance (naive)": {
+    "false": 0.2966666666666667,
+    "detect": 0.9266666666666666,
+    "delay": 4.0,
+    "before_end": 0.0
+   },
+   "risk-level monitor (flags rising Y)": {
+    "flag_group0": 0.0,
+    "flag_any": 0.0
+   }
+  },
+  "B6 one-off large losses, no persistent change (W=8)": {
+   "_frac_reps_group0_target_above_tau_pre_change": 0.006666666666666667,
+   "group relative, factor-adjusted (proposed)": {
+    "false": 0.0,
+    "detect": 0.0,
+    "delay": null
+   },
+   "group mean, absolute target": {
+    "false": 0.0,
+    "detect": 0.0,
+    "delay": null
+   },
+   "group mean, independence variance (naive)": {
+    "false": 0.2733333333333333,
+    "detect": 0.18666666666666668,
+    "delay": 9.0
+   },
+   "risk-level monitor (flags rising Y)": {
+    "flag_group0": 0.0,
+    "flag_any": 0.0
+   }
+  }
+ },
+ "sweep": [
+  {
+   "W": 4,
+   "delta0": 0.4,
+   "info": 0.8564545396020136,
+   "info_med": 0.48729045424158735,
+   "best_window_info": 0.798903572554132,
+   "harm": 0.24655095129407756,
+   "peak": 0.3715889608977321,
+   "harm_bound": 1.0214595067510763,
+   "ep_len": 2.0,
+   "p_before_end": 0.0,
+   "false": 0.0
+  },
+  {
+   "W": 4,
+   "delta0": 0.6,
+   "info": 3.6315086217868595,
+   "info_med": 3.173384725702063,
+   "best_window_info": 3.3034742593454047,
+   "harm": 0.6313152829459215,
+   "peak": 0.600165101369669,
+   "harm_bound": 4.527816102343745,
+   "ep_len": 3.0,
+   "p_before_end": 0.0,
+   "false": 0.0
+  },
+  {
+   "W": 4,
+   "delta0": 0.8,
+   "info": 8.79463152551425,
+   "info_med": 8.075688599862612,
+   "best_window_info": 7.9623179678654,
+   "harm": 1.0630844420800392,
+   "peak": 0.8023280963729864,
+   "harm_bound": 11.197996957702214,
+   "ep_len": 3.0,
+   "p_before_end": 0.0,
+   "false": 0.0
+  },
+  {
+   "W": 4,
+   "delta0": 1.0,
+   "info": 16.746055931708263,
+   "info_med": 16.04424619260619,
+   "best_window_info": 15.095161132623167,
+   "harm": 1.574891554781342,
+   "peak": 0.9962098660816525,
+   "harm_bound": 21.759803926447653,
+   "ep_len": 4.0,
+   "p_before_end": 0.0,
+   "false": 0.0
+  },
+  {
+   "W": 4,
+   "delta0": 1.25,
+   "info": 30.18301919312721,
+   "info_med": 29.10800301269417,
+   "best_window_info": 27.094939029772064,
+   "harm": 2.1565400171153017,
+   "peak": 1.2492545838528806,
+   "harm_bound": 39.52439989947377,
+   "ep_len": 4.0,
+   "p_before_end": 0.10333333333333333,
+   "false": 0.0
+  },
+  {
+   "W": 4,
+   "delta0": 1.5,
+   "info": 48.08289647893636,
+   "info_med": 47.12349479360678,
+   "best_window_info": 43.12224220282701,
+   "harm": 2.7768543358520015,
+   "peak": 1.5027540488352416,
+   "harm_bound": 63.218601762138086,
+   "ep_len": 4.0,
+   "p_before_end": 0.5633333333333334,
+   "false": 0.0
+  },
+  {
+   "W": 4,
+   "delta0": 2.0,
+   "info": 97.74818263192593,
+   "info_med": 95.84369148757958,
+   "best_window_info": 87.5111110085158,
+   "harm": 4.072861630361287,
+   "peak": 2.0112382069931027,
+   "harm_bound": 129.80399339817657,
+   "ep_len": 4.0,
+   "p_before_end": 0.9733333333333334,
+   "false": 0.0
+  },
+  {
+   "W": 4,
+   "delta0": 2.5,
+   "info": 160.17978187253567,
+   "info_med": 159.66879957562765,
+   "best_window_info": 143.45254694919606,
+   "harm": 5.255736911838841,
+   "peak": 2.495559920838413,
+   "harm_bound": 213.15816535616972,
+   "ep_len": 4.0,
+   "p_before_end": 1.0,
+   "false": 0.0
+  },
+  {
+   "W": 4,
+   "delta0": 3.0,
+   "info": 242.36450113372567,
+   "info_med": 239.83639925108702,
+   "best_window_info": 217.07924931740283,
+   "harm": 6.533198760164555,
+   "peak": 3.000416715274637,
+   "harm_bound": 324.01762985504536,
+   "ep_len": 4.0,
+   "p_before_end": 1.0,
+   "false": 0.0
+  },
+  {
+   "W": 8,
+   "delta0": 0.4,
+   "info": 1.0778262905160216,
+   "info_med": 0.7131238419559611,
+   "best_window_info": 0.9816228708183394,
+   "harm": 0.374373603552478,
+   "peak": 0.394777127063425,
+   "harm_bound": 1.3814560155037137,
+   "ep_len": 3.0,
+   "p_before_end": 0.0,
+   "false": 0.0
+  },
+  {
+   "W": 8,
+   "delta0": 0.6,
+   "info": 5.313800764664245,
+   "info_med": 5.042997236455193,
+   "best_window_info": 4.768405770280222,
+   "harm": 1.0547659459645358,
+   "peak": 0.600491798375914,
+   "harm_bound": 7.178955677315595,
+   "ep_len": 5.0,
+   "p_before_end": 0.0,
+   "false": 0.0
+  },
+  {
+   "W": 8,
+   "delta0": 0.8,
+   "info": 13.473789826743396,
+   "info_med": 12.792465964001366,
+   "best_window_info": 12.056298480432215,
+   "harm": 1.8157496685766878,
+   "peak": 0.7966501445259616,
+   "harm_bound": 18.46239538864924,
+   "ep_len": 6.0,
+   "p_before_end": 0.006666666666666667,
+   "false": 0.0
+  },
+  {
+   "W": 8,
+   "delta0": 1.0,
+   "info": 26.159158601470768,
+   "info_med": 25.05184630108485,
+   "best_window_info": 23.37945318936005,
+   "harm": 2.6556634640401917,
+   "peak": 0.9953258557584612,
+   "harm_bound": 36.143436542610445,
+   "ep_len": 7.0,
+   "p_before_end": 0.16,
+   "false": 0.0
+  },
+  {
+   "W": 8,
+   "delta0": 1.25,
+   "info": 48.66879801149535,
+   "info_med": 48.255441509882154,
+   "best_window_info": 43.385843104265184,
+   "harm": 3.730472621014915,
+   "peak": 1.2526801529982678,
+   "harm_bound": 67.80420938411771,
+   "ep_len": 7.0,
+   "p_before_end": 0.77,
+   "false": 0.0
+  },
+  {
+   "W": 8,
+   "delta0": 1.5,
+   "info": 77.67377770554336,
+   "info_med": 77.31710494788813,
+   "best_window_info": 69.1811437300663,
+   "harm": 4.823827432657381,
+   "peak": 1.4960126549292783,
+   "harm_bound": 108.80113503388321,
+   "ep_len": 7.0,
+   "p_before_end": 1.0,
+   "false": 0.0
+  },
+  {
+   "W": 8,
+   "delta0": 2.0,
+   "info": 158.05892623090938,
+   "info_med": 157.2907341226882,
+   "best_window_info": 140.73476147804337,
+   "harm": 7.029121041617643,
+   "peak": 2.0000765839095855,
+   "harm_bound": 222.04411893883022,
+   "ep_len": 8.0,
+   "p_before_end": 1.0,
+   "false": 0.0
+  },
+  {
+   "W": 8,
+   "delta0": 2.5,
+   "info": 267.9545562802428,
+   "info_med": 268.52730399634925,
+   "best_window_info": 238.67687974182869,
+   "harm": 9.300179215368622,
+   "peak": 2.502396865848595,
+   "harm_bound": 377.63928827880227,
+   "ep_len": 8.0,
+   "p_before_end": 1.0,
+   "false": 0.0
+  },
+  {
+   "W": 8,
+   "delta0": 3.0,
+   "info": 406.4454631700234,
+   "info_med": 406.8425041441508,
+   "best_window_info": 362.1024092749964,
+   "harm": 11.56750550416683,
+   "peak": 2.998372906238048,
+   "harm_bound": 572.7533740872944,
+   "ep_len": 8.0,
+   "p_before_end": 1.0,
+   "false": 0.0
+  },
+  {
+   "W": 12,
+   "delta0": 0.4,
+   "info": 1.3370862491348439,
+   "info_med": 0.9969219099059992,
+   "best_window_info": 1.2076053399355866,
+   "harm": 0.5025853820752089,
+   "peak": 0.40843194864244925,
+   "harm_bound": 1.7976615966221672,
+   "ep_len": 5.0,
+   "p_before_end": 0.0,
+   "false": 0.0
+  },
+  {
+   "W": 12,
+   "delta0": 0.6,
+   "info": 6.879212355849915,
+   "info_med": 6.3333028670901,
+   "best_window_info": 6.170217821638746,
+   "harm": 1.4504099618136757,
+   "peak": 0.5990087978261617,
+   "harm_bound": 9.5282978796693,
+   "ep_len": 8.0,
+   "p_before_end": 0.0,
+   "false": 0.0
+  },
+  {
+   "W": 12,
+   "delta0": 0.8,
+   "info": 18.14248977009669,
+   "info_med": 17.06450107968727,
+   "best_window_info": 16.199097319060613,
+   "harm": 2.5553238410742862,
+   "peak": 0.7938427103885255,
+   "harm_bound": 25.590320782492764,
+   "ep_len": 9.0,
+   "p_before_end": 0.043333333333333335,
+   "false": 0.0
+  },
+  {
+   "W": 12,
+   "delta0": 1.0,
+   "info": 35.95151016326688,
+   "info_med": 35.461935516319684,
+   "best_window_info": 32.049724344893534,
+   "harm": 3.774475045043184,
+   "peak": 0.9941198329010772,
+   "harm_bound": 51.09680682537044,
+   "ep_len": 10.0,
+   "p_before_end": 0.47,
+   "false": 0.0
+  },
+  {
+   "W": 12,
+   "delta0": 1.25,
+   "info": 67.9885320976327,
+   "info_med": 67.39554772849607,
+   "best_window_info": 60.52539460693294,
+   "harm": 5.351707210473832,
+   "peak": 1.249337122978,
+   "harm_bound": 96.85858716308657,
+   "ep_len": 10.0,
+   "p_before_end": 0.9933333333333333,
+   "false": 0.0
+  },
+  {
+   "W": 12,
+   "delta0": 1.5,
+   "info": 110.78298724495937,
+   "info_med": 110.47889873758267,
+   "best_window_info": 98.73417528429192,
+   "harm": 6.974295203950445,
+   "peak": 1.503915361705142,
+   "harm_bound": 157.99721576554165,
+   "ep_len": 11.0,
+   "p_before_end": 1.0,
+   "false": 0.0
+  },
+  {
+   "W": 12,
+   "delta0": 2.0,
+   "info": 223.4927771904289,
+   "info_med": 223.66901654106567,
+   "best_window_info": 198.73581075717905,
+   "harm": 10.154927930370754,
+   "peak": 2.002249554336182,
+   "harm_bound": 320.78090421493596,
+   "ep_len": 11.0,
+   "p_before_end": 1.0,
+   "false": 0.0
+  },
+  {
+   "W": 12,
+   "delta0": 2.5,
+   "info": 375.77940410531556,
+   "info_med": 375.07481963292526,
+   "best_window_info": 334.177243475319,
+   "harm": 13.307655108464864,
+   "peak": 2.500385811768146,
+   "harm_bound": 539.612879655652,
+   "ep_len": 11.0,
+   "p_before_end": 1.0,
+   "false": 0.0
+  },
+  {
+   "W": 12,
+   "delta0": 3.0,
+   "info": 572.3731254338638,
+   "info_med": 574.1606600755392,
+   "best_window_info": 508.9903030335577,
+   "harm": 16.622670199729217,
+   "peak": 3.0017670258508398,
+   "harm_bound": 823.968459763632,
+   "ep_len": 12.0,
+   "p_before_end": 1.0,
+   "false": 0.0
+  },
+  {
+   "W": 20,
+   "delta0": 0.4,
+   "info": 1.7201793718545189,
+   "info_med": 1.3295650392864429,
+   "best_window_info": 1.5477676118431254,
+   "harm": 0.7223790909718532,
+   "peak": 0.40601751382078133,
+   "harm_bound": 2.392663614474705,
+   "ep_len": 8.0,
+   "p_before_end": 0.0,
+   "false": 0.0
+  },
+  {
+   "W": 20,
+   "delta0": 0.6,
+   "info": 10.510079501974827,
+   "info_med": 10.280511730802319,
+   "best_window_info": 9.37658181099715,
+   "harm": 2.2955285697505636,
+   "peak": 0.6030098168459531,
+   "harm_bound": 14.995376048522886,
+   "ep_len": 12.0,
+   "p_before_end": 0.006666666666666667,
+   "false": 0.0
+  },
+  {
+   "W": 20,
+   "delta0": 0.8,
+   "info": 28.32045921728235,
+   "info_med": 28.293204911993875,
+   "best_window_info": 25.209957420586143,
+   "harm": 4.0935892411684875,
+   "peak": 0.7988648001416226,
+   "harm_bound": 40.8797320425731,
+   "ep_len": 14.0,
+   "p_before_end": 0.2866666666666667,
+   "false": 0.0
+  },
+  {
+   "W": 20,
+   "delta0": 1.0,
+   "info": 56.56655365645067,
+   "info_med": 55.346634882327464,
+   "best_window_info": 50.33074711692233,
+   "harm": 6.04109666825194,
+   "peak": 0.9993546196047707,
+   "harm_bound": 82.01243876953093,
+   "ep_len": 16.0,
+   "p_before_end": 0.9433333333333334,
+   "false": 0.0
+  },
+  {
+   "W": 20,
+   "delta0": 1.25,
+   "info": 106.51937872241632,
+   "info_med": 106.19319842599192,
+   "best_window_info": 94.68671980764312,
+   "harm": 8.559135962334,
+   "peak": 1.2529412024688122,
+   "harm_bound": 155.06190833053338,
+   "ep_len": 17.0,
+   "p_before_end": 1.0,
+   "false": 0.0
+  },
+  {
+   "W": 20,
+   "delta0": 1.5,
+   "info": 171.08850413160832,
+   "info_med": 171.39234567565205,
+   "best_window_info": 152.11382928304735,
+   "harm": 11.053174375478404,
+   "peak": 1.5001195663433378,
+   "harm_bound": 249.21341336826862,
+   "ep_len": 17.0,
+   "p_before_end": 1.0,
+   "false": 0.0
+  },
+  {
+   "W": 20,
+   "delta0": 2.0,
+   "info": 348.68890551886,
+   "info_med": 347.41360923997973,
+   "best_window_info": 309.73146869872784,
+   "harm": 16.181412063767798,
+   "peak": 1.9987760261945497,
+   "harm_bound": 509.8332375399024,
+   "ep_len": 18.0,
+   "p_before_end": 1.0,
+   "false": 0.0
+  },
+  {
+   "W": 20,
+   "delta0": 2.5,
+   "info": 591.0907816617679,
+   "info_med": 592.3780784778605,
+   "best_window_info": 524.4673723881734,
+   "harm": 21.364783107901644,
+   "peak": 2.49611933034148,
+   "harm_bound": 864.3137488456161,
+   "ep_len": 19.0,
+   "p_before_end": 1.0,
+   "false": 0.0
+  },
+  {
+   "W": 20,
+   "delta0": 3.0,
+   "info": 904.9744904349226,
+   "info_med": 901.8723210891545,
+   "best_window_info": 802.4445343544398,
+   "harm": 26.733223293420547,
+   "peak": 3.0012633459262075,
+   "harm_bound": 1324.4026134387977,
+   "ep_len": 19.0,
+   "p_before_end": 1.0,
+   "false": 0.0
+  }
+ ],
+ "logthr": 11.222573163962569
+}

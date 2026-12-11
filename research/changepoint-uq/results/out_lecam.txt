@@ -1,0 +1,12 @@
+rho0=0.05, a=0.06 (two jumps of a vs one jump of 2a=0.12), delta=0.10, alpha=0.05, seed=20261210
+  k   KL/day     m* | m=5    m=10   m=20   m=40   m=80   m=160  m=320 
+  2   0.0019    519 |   0.12   0.15   0.19   0.24   0.32   0.43   0.56   <- upper bound on power
+                    |   0.06   0.07   0.09   0.09   0.14   0.18   0.28   <- oracle NP power (known group, dates, levels)
+  5   0.0106     95 |   0.21   0.28   0.37   0.49   0.64   0.81   0.96   <- upper bound on power
+                    |   0.10   0.13   0.17   0.24   0.37   0.60   0.85   <- oracle NP power (known group, dates, levels)
+ 10   0.0245     41 |   0.30   0.39   0.52   0.68   0.85   0.98   1.00   <- upper bound on power
+                    |   0.13   0.19   0.27   0.42   0.65   0.89   0.99   <- oracle NP power (known group, dates, levels)
+ 20   0.0460     22 |   0.39   0.51   0.67   0.83   0.97   1.00   1.00   <- upper bound on power
+                    |   0.20   0.26   0.42   0.60   0.86   0.99   1.00   <- oracle NP power (known group, dates, levels)
+ 49   0.0914     11 |   0.51   0.66   0.83   0.97   1.00   1.00   1.00   <- upper bound on power
+                    |   0.26   0.40   0.63   0.86   0.99   1.00   1.00   <- oracle NP power (known group, dates, levels)

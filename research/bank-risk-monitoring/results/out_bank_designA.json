@@ -1,0 +1,388 @@
+{
+ "A1 stable, calibrated | excess 0.5": {
+  "per-bank, raw (e-d-Bonferroni type)": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  },
+  "per-bank, factor-adjusted": {
+   "false": 0.0075,
+   "detect": 0.0,
+   "delay": null
+  },
+  "group mean, absolute target": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  },
+  "group mean, independence variance (naive)": {
+   "false": 0.3275,
+   "detect": 0.11,
+   "delay": 11.5
+  },
+  "group, factor-adjusted relative (proposed)": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  },
+  "top-K discovery, factor-adjusted": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  }
+ },
+ "A2 higher risk, correctly forecast | excess 0.5": {
+  "per-bank, raw (e-d-Bonferroni type)": {
+   "false": 0.0175,
+   "detect": 0.005,
+   "delay": 12.0
+  },
+  "per-bank, factor-adjusted": {
+   "false": 0.0175,
+   "detect": 0.0,
+   "delay": null
+  },
+  "group mean, absolute target": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  },
+  "group mean, independence variance (naive)": {
+   "false": 0.685,
+   "detect": 0.42,
+   "delay": 12.5
+  },
+  "group, factor-adjusted relative (proposed)": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  }
+ },
+ "A3 persistent, peer group | excess 0.5": {
+  "per-bank, raw (e-d-Bonferroni type)": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  },
+  "per-bank, factor-adjusted": {
+   "false": 0.0025,
+   "detect": 0.0025,
+   "delay": 9.0
+  },
+  "group mean, absolute target": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  },
+  "group mean, independence variance (naive)": {
+   "false": 0.355,
+   "detect": 0.85,
+   "delay": 9.0
+  },
+  "group, factor-adjusted relative (proposed)": {
+   "false": 0.0,
+   "detect": 0.9975,
+   "delay": 8.0
+  }
+ },
+ "A4 persistent, unknown group | excess 0.5": {
+  "per-bank, raw (e-d-Bonferroni type)": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  },
+  "per-bank, factor-adjusted": {
+   "false": 0.005,
+   "detect": 0.0,
+   "delay": null
+  },
+  "group mean, absolute target": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  },
+  "group mean, independence variance (naive)": {
+   "false": 0.37,
+   "detect": 0.315,
+   "delay": 11.0
+  },
+  "group, factor-adjusted relative (proposed)": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  },
+  "top-K discovery, factor-adjusted": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  }
+ },
+ "A5 4-quarter episode | excess 0.5": {
+  "per-bank, raw (e-d-Bonferroni type)": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null,
+   "actionable": 0.0
+  },
+  "per-bank, factor-adjusted": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null,
+   "actionable": 0.0
+  },
+  "group mean, absolute target": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null,
+   "actionable": 0.0
+  },
+  "group mean, independence variance (naive)": {
+   "false": 0.34,
+   "detect": 0.285,
+   "delay": 4.0,
+   "actionable": 0.16
+  },
+  "group, factor-adjusted relative (proposed)": {
+   "false": 0.0,
+   "detect": 0.0875,
+   "delay": 4.0,
+   "actionable": 0.0875
+  }
+ },
+ "A6 old bias, then worse | excess 0.5": {
+  "per-bank, raw (e-d-Bonferroni type)": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  },
+  "per-bank, factor-adjusted": {
+   "false": 0.0025,
+   "detect": 0.0,
+   "delay": null
+  },
+  "group mean, absolute target": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  },
+  "group mean, independence variance (naive)": {
+   "false": 0.2975,
+   "detect": 0.585,
+   "delay": 6.0
+  },
+  "group, factor-adjusted relative (proposed)": {
+   "false": 0.0,
+   "detect": 1.0,
+   "delay": 5.0
+  },
+  "group, relative to own history (proposed)": {
+   "false": 0.0,
+   "detect": 0.01,
+   "delay": 13.0
+  }
+ },
+ "A7 one-off large losses | excess 0.5": {
+  "per-bank, raw (e-d-Bonferroni type)": {
+   "false": 0.005,
+   "detect": 0.0,
+   "delay": null
+  },
+  "per-bank, factor-adjusted": {
+   "false": 0.0025,
+   "detect": 0.0025,
+   "delay": 8.0
+  },
+  "group mean, absolute target": {
+   "false": 0.0025,
+   "detect": 0.0,
+   "delay": null
+  },
+  "group mean, independence variance (naive)": {
+   "false": 0.475,
+   "detect": 0.2675,
+   "delay": 7.0
+  },
+  "group, factor-adjusted relative (proposed)": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  }
+ },
+ "A8 system-wide underestimation | excess 0.5": {
+  "per-bank, raw (e-d-Bonferroni type)": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  },
+  "per-bank, factor-adjusted": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  },
+  "group mean, absolute target": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  },
+  "group mean, independence variance (naive)": {
+   "false": 0.0725,
+   "detect": 0.8625,
+   "delay": 10.0
+  },
+  "group, factor-adjusted relative (proposed)": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  }
+ },
+ "A3 persistent, peer group | excess 1.5": {
+  "per-bank, raw (e-d-Bonferroni type)": {
+   "false": 0.0,
+   "detect": 0.1625,
+   "delay": 14.0
+  },
+  "per-bank, factor-adjusted": {
+   "false": 0.0,
+   "detect": 0.33,
+   "delay": 14.0
+  },
+  "group mean, absolute target": {
+   "false": 0.0,
+   "detect": 0.1975,
+   "delay": 15.0
+  },
+  "group mean, independence variance (naive)": {
+   "false": 0.31,
+   "detect": 0.965,
+   "delay": 3.0
+  },
+  "group, factor-adjusted relative (proposed)": {
+   "false": 0.0,
+   "detect": 1.0,
+   "delay": 2.0
+  }
+ },
+ "A4 persistent, unknown group | excess 1.5": {
+  "per-bank, raw (e-d-Bonferroni type)": {
+   "false": 0.0025,
+   "detect": 0.1825,
+   "delay": 15.0
+  },
+  "per-bank, factor-adjusted": {
+   "false": 0.0,
+   "detect": 0.36,
+   "delay": 16.0
+  },
+  "group mean, absolute target": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  },
+  "group mean, independence variance (naive)": {
+   "false": 0.4275,
+   "detect": 0.53,
+   "delay": 12.0
+  },
+  "group, factor-adjusted relative (proposed)": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  },
+  "top-K discovery, factor-adjusted": {
+   "false": 0.0,
+   "detect": 0.965,
+   "delay": 11.0
+  }
+ },
+ "A5 4-quarter episode | excess 1.5": {
+  "per-bank, raw (e-d-Bonferroni type)": {
+   "false": 0.0025,
+   "detect": 0.0025,
+   "delay": 4.0,
+   "actionable": 0.0025
+  },
+  "per-bank, factor-adjusted": {
+   "false": 0.0025,
+   "detect": 0.01,
+   "delay": 3.5,
+   "actionable": 0.0075
+  },
+  "group mean, absolute target": {
+   "false": 0.0,
+   "detect": 0.0025,
+   "delay": 3.0,
+   "actionable": 0.0025
+  },
+  "group mean, independence variance (naive)": {
+   "false": 0.3,
+   "detect": 0.8125,
+   "delay": 3.0,
+   "actionable": 0.7475
+  },
+  "group, factor-adjusted relative (proposed)": {
+   "false": 0.0,
+   "detect": 1.0,
+   "delay": 2.0,
+   "actionable": 1.0
+  }
+ },
+ "A6 old bias, then worse | excess 1.5": {
+  "per-bank, raw (e-d-Bonferroni type)": {
+   "false": 0.0,
+   "detect": 0.2025,
+   "delay": 12.0
+  },
+  "per-bank, factor-adjusted": {
+   "false": 0.0,
+   "detect": 0.49,
+   "delay": 12.0
+  },
+  "group mean, absolute target": {
+   "false": 0.0,
+   "detect": 0.3375,
+   "delay": 11.0
+  },
+  "group mean, independence variance (naive)": {
+   "false": 0.3175,
+   "detect": 0.6675,
+   "delay": 2.0
+  },
+  "group, factor-adjusted relative (proposed)": {
+   "false": 0.0,
+   "detect": 1.0,
+   "delay": 2.0
+  },
+  "group, relative to own history (proposed)": {
+   "false": 0.0,
+   "detect": 1.0,
+   "delay": 2.5
+  }
+ },
+ "A8 system-wide underestimation | excess 1.5": {
+  "per-bank, raw (e-d-Bonferroni type)": {
+   "false": 0.0025,
+   "detect": 0.18,
+   "delay": 13.0
+  },
+  "per-bank, factor-adjusted": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  },
+  "group mean, absolute target": {
+   "false": 0.0,
+   "detect": 0.2275,
+   "delay": 16.0
+  },
+  "group mean, independence variance (naive)": {
+   "false": 0.0675,
+   "detect": 0.97,
+   "delay": 3.0
+  },
+  "group, factor-adjusted relative (proposed)": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  }
+ }
+}

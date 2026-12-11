@@ -1,0 +1,15 @@
+p=49, n=250 per window, base corr=0.05, seed=11, reps=12
+  k     D |  t_enum  t_milp    t_ls    t_gr |    opt sd(opt) |  gap_gr  gap_ls %ls=opt | LPbnd-opt rowbnd-opt | J(opt,G) J(ls,G)
+research/changepoint-uq/code/dks_bench.py:54: RuntimeWarning: Mean of empty slice
+  f"{np.nanmean(R[:,10]):8.2f} {np.nanmean(R[:,11]):7.2f}   (MILP proven optimal {int(R[:,12].sum())}/{REPS})")
+  5  0.00 |    0.13    1.70   0.003  0.0001 |  0.145   0.011 |  0.0158  0.0002     92% |     0.027      0.062 |      nan     nan   (MILP proven optimal 12/12)
+  5  0.10 |    0.13    1.83   0.002  0.0001 |  0.154   0.014 |  0.0106  0.0000    100% |     0.027      0.065 |     0.12    0.12   (MILP proven optimal 12/12)
+  5  0.20 |    0.12    0.07   0.003  0.0000 |  0.202   0.036 |  0.0113  0.0000    100% |     0.007      0.034 |     0.89    0.89   (MILP proven optimal 12/12)
+research/changepoint-uq/code/dks_bench.py:51: RuntimeWarning: All-NaN slice encountered
+  med = lambda c: np.nanmedian(R[:, c])
+  8  0.00 |     nan    5.62   0.039  0.0001 |  0.108   0.007 |  0.0093  0.0001     92% |     0.034      0.068 |      nan     nan   (MILP proven optimal 12/12)
+  8  0.10 |     nan    3.78   0.075  0.0001 |  0.114   0.011 |  0.0107  0.0001     92% |     0.029      0.065 |     0.41    0.41   (MILP proven optimal 12/12)
+  8  0.20 |     nan    0.13   0.110  0.0001 |  0.186   0.042 |  0.0056  0.0000    100% |     0.004      0.029 |     0.98    0.98   (MILP proven optimal 12/12)
+ 12  0.00 |     nan   24.51   0.110  0.0001 |  0.080   0.016 |  0.0038 -0.0014     83% |     0.038      0.069 |      nan     nan   (MILP proven optimal 9/12)
+ 12  0.10 |     nan    3.90   0.114  0.0001 |  0.105   0.012 |  0.0070  0.0000    100% |     0.021      0.052 |     0.74    0.74   (MILP proven optimal 12/12)
+ 12  0.20 |     nan    0.13   0.113  0.0001 |  0.204   0.019 |  0.0000  0.0000    100% |    -0.000      0.016 |     1.00    1.00   (MILP proven optimal 12/12)

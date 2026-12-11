@@ -1,0 +1,20 @@
+p=49, q=3, k=8, T=3000, ref=500, blocks=10x250, alpha=0.05, B=200, reps=100, seeds=1000*case+rep
+scale                                    case         mode |  N K_d |  P(L>N) P(L>=1)  E[L] | |loc| days      c
+brief (delta=.10; .12 vs .06+.06)           1      known B |  0   0 |   0.000   0.000  0.00 |        nan  0.183
+brief (delta=.10; .12 vs .06+.06)           1  estimated B |  0   0 |   0.000   0.000  0.00 |        nan  0.183
+brief (delta=.10; .12 vs .06+.06)           2      known B |  0   0 |   0.000   0.000  0.00 |        nan  0.183
+brief (delta=.10; .12 vs .06+.06)           2  estimated B |  0   0 |   0.000   0.000  0.00 |        nan  0.183
+brief (delta=.10; .12 vs .06+.06)           2  raw returns |  0   0 |   1.000   1.000  1.00 |        nan  0.194
+brief (delta=.10; .12 vs .06+.06)           3      known B |  1   1 |   0.000   0.000  0.00 |        nan  0.184
+brief (delta=.10; .12 vs .06+.06)           3  estimated B |  1   1 |   0.000   0.000  0.00 |        nan  0.184
+brief (delta=.10; .12 vs .06+.06)           4      known B |  1   0 |   0.000   0.000  0.00 |        nan  0.184
+brief (delta=.10; .12 vs .06+.06)           4  estimated B |  1   0 |   0.000   0.000  0.00 |        nan  0.184
+detectable (delta=.25; .40 vs .20+.20)      1      known B |  0   0 |   0.000   0.000  0.00 |        nan  0.183
+detectable (delta=.25; .40 vs .20+.20)      1  estimated B |  0   0 |   0.000   0.000  0.00 |        nan  0.183
+detectable (delta=.25; .40 vs .20+.20)      2      known B |  0   0 |   0.000   0.000  0.00 |        nan  0.183
+detectable (delta=.25; .40 vs .20+.20)      2  estimated B |  0   0 |   0.000   0.000  0.00 |        nan  0.183
+detectable (delta=.25; .40 vs .20+.20)      2  raw returns |  0   0 |   0.280   0.280  0.28 |        nan  0.194
+detectable (delta=.25; .40 vs .20+.20)      3      known B |  1   1 |   0.000   0.460  0.46 |      505.4  0.185
+detectable (delta=.25; .40 vs .20+.20)      3  estimated B |  1   1 |   0.000   0.450  0.45 |      500.0  0.185
+detectable (delta=.25; .40 vs .20+.20)      4      known B |  1   0 |   0.000   0.400  0.40 |      312.5  0.185
+detectable (delta=.25; .40 vs .20+.20)      4  estimated B |  1   0 |   0.000   0.370  0.37 |      297.3  0.185
