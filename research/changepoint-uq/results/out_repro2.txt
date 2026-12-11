@@ -1,0 +1,5 @@
+== (2) Four cases (one replicate each, 'detectable' scale; true residual-correlation breaks: case1 none; case2 none (factor vol x2.5 at 1500); case3 at 1500; case4 at 1000 and 2000)
+case 1 | fvar.seg common: [] idio: [] (34s) | WBSIP.cov raw: [144,352,444,512,578,682,750,818,884,950,1026,1128,1228,1398,1516,1594,1766,2244,2462,2604] residuals(known B): [] (1114s)
+case 2 | fvar.seg common: [1502,2359,1964,2661] idio: [1628,2059] (103s) | WBSIP.cov raw: [104,300,552,948,1018,1096,1200,1284,1396,1498] residuals(known B): [] (1282s)
+case 3 | fvar.seg common: [1700,2001,2373] idio: [] (40s) | WBSIP.cov raw: [196,274,342,460,528,656,734,918,990,1104,1330,1444,1520,1634,1730,2622] residuals(known B): [1500] (1899s)
+case 4 | fvar.seg common: [] idio: [] (31s) | WBSIP.cov raw: [192,272,372,444,688,760,864,938,1034,1142,1220,1298,1426,1496,1592,1856,2034] residuals(known B): [1068,1904] (1278s)

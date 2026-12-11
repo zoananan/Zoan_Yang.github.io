@@ -1,0 +1,22 @@
+p=20, k=4, n=250/window, base=0.05, delta=0.1, alpha=0.05, B=200, reps=400, seed=3
+
+SIZE (boundary null, D=delta); mean critical value c: exact=0.165, greedy=0.161, localsearch=0.165, rowbound(UB)=0.207
+  observed \ calibration         exact        greedy   localsearch  rowbound(UB)
+                   exact         0.000         0.000         0.000         0.000
+                  greedy         0.000         0.000         0.000         0.000
+             localsearch         0.000         0.000         0.000         0.000
+        COVERAGE FAILURE         0.030         0.045         0.030         0.000
+
+POWER (D=0.3); mean critical value c: exact=0.166, greedy=0.161, localsearch=0.166, rowbound(UB)=0.207
+  observed \ calibration         exact        greedy   localsearch  rowbound(UB)
+                   exact         0.787         0.802         0.787         0.403
+                  greedy         0.782         0.802         0.782         0.403
+             localsearch         0.787         0.802         0.787         0.403
+        COVERAGE FAILURE         0.045         0.085         0.045         0.003
+
+POWER (D=0.4); mean critical value c: exact=0.165, greedy=0.161, localsearch=0.165, rowbound(UB)=0.207
+  observed \ calibration         exact        greedy   localsearch  rowbound(UB)
+                   exact         0.998         1.000         0.998         0.988
+                  greedy         0.998         1.000         0.998         0.988
+             localsearch         0.998         1.000         0.998         0.988
+        COVERAGE FAILURE         0.052         0.065         0.052         0.000

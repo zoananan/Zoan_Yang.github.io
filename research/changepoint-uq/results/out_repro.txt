@@ -1,0 +1,9 @@
+== (1) fvarseg README example: sim.data(n=2000,p=100,q=2,d=1, cp.common=1:3/4, cp.idio=c(3,5)/8, seed=123)
+true common cps: 500 1000 1500  estimated: 1501 464 1013 
+true idio cps:   750 1250  estimated: 764 1250 
+runtime (s): 117.6 
+
+== (2) Four cases (one replicate each, 'detectable' scale; true residual-correlation breaks: case1 none; case2 none (factor vol x2.5 at 1500); case3 at 1500; case4 at 1000 and 2000)
+Error in loadNamespace(x) : there is no package called 'data.tree'
+Calls: run_wbsip ... loadNamespace -> withRestarts -> withOneRestart -> doWithOneRestart
+Execution halted

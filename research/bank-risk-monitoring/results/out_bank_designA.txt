@@ -1,0 +1,97 @@
+Design A: N=200, 10 peer groups of 20, T=48, t0=12, tau=0.25, alpha=0.05, reps=400, seed=2026; windows/unit=330
+
+A1 stable, calibrated   (bias excess over tau = 0.5 sd)
+   per-bank, raw (e-d-Bonferroni type)              false=0.000  detect=0.000  median delay=None
+   per-bank, factor-adjusted                        false=0.007  detect=0.000  median delay=None
+   group mean, absolute target                      false=0.000  detect=0.000  median delay=None
+   group mean, independence variance (naive)        false=0.328  detect=0.110  median delay=11.5
+   group, factor-adjusted relative (proposed)       false=0.000  detect=0.000  median delay=None
+   top-K discovery, factor-adjusted                 false=0.000  detect=0.000  median delay=None
+
+A2 higher risk, correctly forecast   (bias excess over tau = 0.5 sd)
+   per-bank, raw (e-d-Bonferroni type)              false=0.018  detect=0.005  median delay=12.0
+   per-bank, factor-adjusted                        false=0.018  detect=0.000  median delay=None
+   group mean, absolute target                      false=0.000  detect=0.000  median delay=None
+   group mean, independence variance (naive)        false=0.685  detect=0.420  median delay=12.5
+   group, factor-adjusted relative (proposed)       false=0.000  detect=0.000  median delay=None
+
+A3 persistent, peer group   (bias excess over tau = 0.5 sd)
+   per-bank, raw (e-d-Bonferroni type)              false=0.000  detect=0.000  median delay=None
+   per-bank, factor-adjusted                        false=0.003  detect=0.003  median delay=9.0
+   group mean, absolute target                      false=0.000  detect=0.000  median delay=None
+   group mean, independence variance (naive)        false=0.355  detect=0.850  median delay=9.0
+   group, factor-adjusted relative (proposed)       false=0.000  detect=0.998  median delay=8.0
+
+A4 persistent, unknown group   (bias excess over tau = 0.5 sd)
+   per-bank, raw (e-d-Bonferroni type)              false=0.000  detect=0.000  median delay=None
+   per-bank, factor-adjusted                        false=0.005  detect=0.000  median delay=None
+   group mean, absolute target                      false=0.000  detect=0.000  median delay=None
+   group mean, independence variance (naive)        false=0.370  detect=0.315  median delay=11.0
+   group, factor-adjusted relative (proposed)       false=0.000  detect=0.000  median delay=None
+   top-K discovery, factor-adjusted                 false=0.000  detect=0.000  median delay=None
+
+A5 4-quarter episode   (bias excess over tau = 0.5 sd)
+   per-bank, raw (e-d-Bonferroni type)              false=0.000  detect=0.000  median delay=None  actionable=0.000
+   per-bank, factor-adjusted                        false=0.000  detect=0.000  median delay=None  actionable=0.000
+   group mean, absolute target                      false=0.000  detect=0.000  median delay=None  actionable=0.000
+   group mean, independence variance (naive)        false=0.340  detect=0.285  median delay=4.0  actionable=0.160
+   group, factor-adjusted relative (proposed)       false=0.000  detect=0.087  median delay=4.0  actionable=0.087
+
+A6 old bias, then worse   (bias excess over tau = 0.5 sd)
+   per-bank, raw (e-d-Bonferroni type)              false=0.000  detect=0.000  median delay=None
+   per-bank, factor-adjusted                        false=0.003  detect=0.000  median delay=None
+   group mean, absolute target                      false=0.000  detect=0.000  median delay=None
+   group mean, independence variance (naive)        false=0.297  detect=0.585  median delay=6.0
+   group, factor-adjusted relative (proposed)       false=0.000  detect=1.000  median delay=5.0
+   group, relative to own history (proposed)        false=0.000  detect=0.010  median delay=13.0
+
+A7 one-off large losses   (bias excess over tau = 0.5 sd)
+   per-bank, raw (e-d-Bonferroni type)              false=0.005  detect=0.000  median delay=None
+   per-bank, factor-adjusted                        false=0.003  detect=0.003  median delay=8.0
+   group mean, absolute target                      false=0.003  detect=0.000  median delay=None
+   group mean, independence variance (naive)        false=0.475  detect=0.268  median delay=7.0
+   group, factor-adjusted relative (proposed)       false=0.000  detect=0.000  median delay=None
+
+A8 system-wide underestimation   (bias excess over tau = 0.5 sd)
+   per-bank, raw (e-d-Bonferroni type)              false=0.000  detect=0.000  median delay=None
+   per-bank, factor-adjusted                        false=0.000  detect=0.000  median delay=None
+   group mean, absolute target                      false=0.000  detect=0.000  median delay=None
+   group mean, independence variance (naive)        false=0.072  detect=0.863  median delay=10.0
+   group, factor-adjusted relative (proposed)       false=0.000  detect=0.000  median delay=None
+
+A3 persistent, peer group   (bias excess over tau = 1.5 sd)
+   per-bank, raw (e-d-Bonferroni type)              false=0.000  detect=0.163  median delay=14.0
+   per-bank, factor-adjusted                        false=0.000  detect=0.330  median delay=14.0
+   group mean, absolute target                      false=0.000  detect=0.198  median delay=15.0
+   group mean, independence variance (naive)        false=0.310  detect=0.965  median delay=3.0
+   group, factor-adjusted relative (proposed)       false=0.000  detect=1.000  median delay=2.0
+
+A4 persistent, unknown group   (bias excess over tau = 1.5 sd)
+   per-bank, raw (e-d-Bonferroni type)              false=0.003  detect=0.182  median delay=15.0
+   per-bank, factor-adjusted                        false=0.000  detect=0.360  median delay=16.0
+   group mean, absolute target                      false=0.000  detect=0.000  median delay=None
+   group mean, independence variance (naive)        false=0.427  detect=0.530  median delay=12.0
+   group, factor-adjusted relative (proposed)       false=0.000  detect=0.000  median delay=None
+   top-K discovery, factor-adjusted                 false=0.000  detect=0.965  median delay=11.0
+
+A5 4-quarter episode   (bias excess over tau = 1.5 sd)
+   per-bank, raw (e-d-Bonferroni type)              false=0.003  detect=0.003  median delay=4.0  actionable=0.003
+   per-bank, factor-adjusted                        false=0.003  detect=0.010  median delay=3.5  actionable=0.007
+   group mean, absolute target                      false=0.000  detect=0.003  median delay=3.0  actionable=0.003
+   group mean, independence variance (naive)        false=0.300  detect=0.812  median delay=3.0  actionable=0.748
+   group, factor-adjusted relative (proposed)       false=0.000  detect=1.000  median delay=2.0  actionable=1.000
+
+A6 old bias, then worse   (bias excess over tau = 1.5 sd)
+   per-bank, raw (e-d-Bonferroni type)              false=0.000  detect=0.203  median delay=12.0
+   per-bank, factor-adjusted                        false=0.000  detect=0.490  median delay=12.0
+   group mean, absolute target                      false=0.000  detect=0.338  median delay=11.0
+   group mean, independence variance (naive)        false=0.318  detect=0.667  median delay=2.0
+   group, factor-adjusted relative (proposed)       false=0.000  detect=1.000  median delay=2.0
+   group, relative to own history (proposed)        false=0.000  detect=1.000  median delay=2.5
+
+A8 system-wide underestimation   (bias excess over tau = 1.5 sd)
+   per-bank, raw (e-d-Bonferroni type)              false=0.003  detect=0.180  median delay=13.0
+   per-bank, factor-adjusted                        false=0.000  detect=0.000  median delay=None
+   group mean, absolute target                      false=0.000  detect=0.228  median delay=16.0
+   group mean, independence variance (naive)        false=0.068  detect=0.970  median delay=3.0
+   group, factor-adjusted relative (proposed)       false=0.000  detect=0.000  median delay=None

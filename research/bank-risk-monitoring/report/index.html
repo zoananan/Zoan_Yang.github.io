@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Persistent underestimation monitor</title>
+<meta name="claude:search" content="A research report that proposes a statistical framework for certifying when a bank early-warning model persistently underestimates losses for a prespecified peer group of banks. It defines the target, compares existing methods theorem by theorem, states candidate theorems with proof outlines, reports two simulation designs and a harm-information chart, and assesses public bank data. Similar to a methods working paper or a research decision memo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/* VOICE work: a methods decision memo for statisticians and supervisors
+   IDEA a research bulletin page: the finding as title, the detectability chart, figures in a ruled column
+   PICTURE the harm-information chart: certification-before-self-correction against episode information, with the impossibility region
+   COLOUR ice #dff1f7 field, ink #06222e, hot pink #ff2e7e for the proposed monitor and the bound; night ink ground
+   TYPE Space Grotesk 500/600 display + Inter text
+   LAYOUT ice band: title across, chart two-thirds left bleeding to the edge, ruled figures right; phone: title, chart, figures */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#06222e);--ink:light-dark(#06222e,#e4f3f8);--ice:light-dark(#dff1f7,#0b3242);--ice2:light-dark(#eef8fb,#0a2b39);--rule:light-dark(#b9d6e0,#24506a);--mute:light-dark(#3f5b66,#a8c6d1);--pink:#ff2e7e;--pinkt:light-dark(#c0145a,#ff6fa5);--s1:light-dark(#8fc3d4,#3d6f80);--s2:light-dark(#4b93ab,#6aa9bf);--s3:light-dark(#1f6a85,#a3d3e2);--s4:light-dark(#06222e,#f0fbff)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.2vw,50px)}
+h2{font-size:clamp(24px,2.8vw,32px);margin:0 0 16px;max-width:34ch}
+h3{font-size:19px;margin:28px 0 8px;letter-spacing:-.01em}
+p{margin:0 0 14px;max-width:72ch}
+a{color:inherit;text-decoration-color:var(--pink);text-underline-offset:3px}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--ice)}
+.lede{font-size:17px;max-width:64ch;margin:0;align-self:end}
+.hero{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:clamp(22px,3vw,44px) clamp(20px,3vw,44px);align-items:stretch}
+.chartbox{background:var(--bg);border-radius:4px;padding:18px 18px 8px;margin-left:calc(-1 * max(5vw,16px));padding-left:max(5vw,16px)}
+.chartbox h3{margin:0 0 4px;font-size:17px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin:6px 0 2px}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%}
+.legend b{display:inline-block;width:18px;height:0;border-top:2px solid var(--pink)}
+.legend u{display:inline-block;width:18px;height:0;border-top:2px dashed var(--ink);text-decoration:none}
+.fig{position:relative;min-height:360px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.figs{display:flex;flex-direction:column;border-top:2px solid var(--ink)}
+.figs div{padding:12px 0;border-bottom:1px solid var(--rule)}
+.figs strong{display:block;font:600 clamp(24px,2.6vw,30px)/1.1 "Space Grotesk",sans-serif;letter-spacing:-.02em}
+.figs span{font-size:14px;color:var(--mute);display:block;margin-top:4px}
+.verdict{display:inline-block;background:var(--pink);color:#fff;font:600 15px "Space Grotesk",sans-serif;padding:4px 10px;border-radius:3px;margin-right:8px}
+nav{background:var(--ink);padding:0 max(5vw,16px)}
+nav .scroll{display:flex;gap:4px;max-width:1240px;margin:0 auto;overflow-x:auto}
+nav a{flex:none;color:var(--bg);text-decoration:none;padding:13px 12px;font-size:15px;white-space:nowrap}
+nav a:hover,nav a:focus-visible{background:color-mix(in srgb,var(--pink) 70%,transparent);outline:none}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:5}}
+section{border-top:1px solid var(--rule)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,48px)}
+.panel{background:var(--ice2);border-left:3px solid var(--ink);padding:16px 18px;margin:14px 0;border-radius:0 4px 4px 0}
+.panel.pk{border-left-color:var(--pink)}
+.panel p:last-child{margin-bottom:0}
+.math{overflow-x:auto;padding:2px 0;margin:6px 0 12px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 8px;border-radius:3px;background:var(--ice);white-space:nowrap}
+.tag.k{background:light-dark(#d8eadf,#173d2b)}
+.tag.a{background:light-dark(#e6e1f5,#2c2850)}
+.tag.u{background:light-dark(#ffd6e5,#5a1532)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0 18px}
+#ta-f td:first-child,#ta-d td:first-child,#tb td:first-child{white-space:nowrap}
+#tb td:first-child{white-space:normal;min-width:15em}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--rule)}
+th{font-weight:600;border-bottom:2px solid var(--ink);font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.me td{background:color-mix(in srgb,var(--pink) 10%,transparent)}
+td.hit{color:var(--pinkt);font-weight:600}
+td.bad{background:color-mix(in srgb,var(--pink) 22%,transparent)}
+.note{font-size:14px;color:var(--mute)}
+ol,ul{padding-left:22px;max-width:72ch}
+li{margin-bottom:6px}
+code{font-size:14px;overflow-wrap:anywhere;background:var(--ice2);padding:1px 4px;border-radius:3px}
+pre{overflow-x:auto;background:var(--ice2);padding:12px 14px;border-radius:4px;font-size:13px;line-height:1.5}
+.copy{font:500 14px Inter,sans-serif;min-height:44px;padding:0 16px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer}
+.copy:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.refs li{font-size:14px}
+footer{background:var(--ice);font-size:14px;color:var(--mute)}
+@media(max-width:860px){.hero,.cols{grid-template-columns:minmax(0,1fr)}.chartbox{margin-left:0;padding-left:18px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:block;border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:12px;font-weight:600;color:var(--mute)}.stack td:empty{display:none}.fig{min-height:300px}}
+@media(max-width:600px){.math .katex-display{font-size:.92em}}
+@media(prefers-reduced-motion:no-preference){.dot{transition:r .2s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band top">
+<div class="wrap">
+<div class="hero">
+<h1>Narrow the project to relative peer-group bias, and prove when it can be caught before the model corrects itself</h1>
+<p class="lede"><span class="verdict">Narrow</span>Certifying persistent underestimation for a prespecified peer group, relative to the system-wide miss, works in simulation with zero false certifications. The procedure reduces to existing e-processes, so the publishable theory is the detection limit for adaptive forecasters (Theorem C). The data route is complete on paper but could not be tested from this session.</p>
+<div class="chartbox">
+<h3>Whether a group can be certified before the model self-corrects depends on one number: the information in the episode</h3>
+<div class="legend" id="legend"></div>
+<div class="fig" id="fig1" role="img" aria-label="Probability of certifying before the episode ends, against episode information on a log scale, for four learner speeds, with the impossibility bound."></div>
+<p class="note">End-to-end Design B: 36 cells (learner window × shift size), 300 runs each. The x axis is \(I=\sum_{s\in\text{episode}}(\theta_s-\tau)^2/v\), computed from the exact truth.</p>
+</div>
+<div class="figs" id="figs"></div>
+</div>
+</div>
+</header>
+<nav aria-label="Sections"><div class="scroll">
+<a href="#target">Target</a><a href="#compare">Comparison</a><a href="#theorem">Theorems</a><a href="#sims">Simulations</a><a href="#data">Public data</a><a href="#decision">Decision</a><a href="#refs">Sources</a>
+</div></nav>
+
+<section id="target" class="band"><div class="wrap">
+<h2>The target is the bias of a prespecified peer group relative to the system, averaged over a window, above a tolerance</h2>
+<div class="panel pk"><p><strong>Question.</strong> When a supervisory early-warning model is re-estimated every quarter, is there anytime-valid evidence that, over some recent stretch of quarters, it has under-predicted the expected losses of a prespecified peer group of banks by more than a tolerance, beyond the group's share of any system-wide miss, early enough for review while the miss is still under way?</p></div>
+<div class="cols">
+<div>
+<h3>Definition</h3>
+<p>Let \(\mathcal F_t\) be everything reported by the filing deadline of quarter \(t\). The forecast \(\widehat m_{i,t}\in\mathcal F_{t-h}\) is issued \(h\) quarters ahead (\(h=1\) for the next quarter, after the \(t-1\) filing). Then</p>
+<div class="math">\[\mu_{i,t}=\mathbb E[Y_{i,t}\mid\mathcal F_{t-h}]-\widehat m_{i,t},\qquad e_{i,t}=\mu_{i,t}+u_{i,t},\quad \mathbb E[u_{i,t}\mid\mathcal F_{t-h}]=0 .\]</div>
+<p>For peer groups \(G_1,\dots,G_m\) fixed at the monitoring start \(t_0\), let \(\beta_{g,t}\in\mathcal F_{t-1}\) be the group's exposure to the rest of the system, i.e. the past regression slope of \(\bar e_{g}\) on \(\bar e_{-g}\). Then</p>
+<div class="math">\[\theta_{g,t}=\bar\mu_{g,t}-\beta_{g,t}\,\bar\mu_{-g,t},\qquad \Theta_g(a,b]=\tfrac1{b-a}\textstyle\sum_{t=a+1}^{b}\theta_{g,t},\qquad H_{g,(a,b]}:\ \Theta_g(a,b]\le\tau .\]</div>
+<p>A certification rejects some \(H_{g,(a,b]}\) at time \(b\), with \(2\le b-a\le 12\). The error criterion, matched across all methods, is \(\Pr(\text{any certified }(g,(a,b])\text{ has }\Theta_g(a,b]\le\tau\text{, at any time up to }T)\le\alpha\).</p>
+<p>Under squared loss, \(H_{g,(a,b]}\) fails exactly when a challenger \(\widehat m+2\tau\) for group \(g\) beats the deployed model on that window. This is the same model-comparison reading of a hypothesis that Jia's paper uses.</p>
+</div>
+<div>
+<h3>Choices, and the action each one informs</h3>
+<ul>
+<li><strong>Primary target: relative bias.</strong> A certificate means "review this peer group and the model segment that serves it". A system-wide miss is reported separately, by an absolute monitor on the system average, which can only work at the time-series rate (Theorem B).</li>
+<li><strong>Absolute target.</strong> Use it when a fixed loss tolerance matters regardless of what other banks do. It is valid but slow: with one common shock, extra banks add no information.</li>
+<li><strong>History-relative target.</strong> \(\Theta_g(a,b]-\Theta_g(R)>\tau\) for a reference block \(R\) separates new deterioration from old miscalibration. The uncertainty in \(R\) caps the information at \(n_R(\Delta-\tau)^2/v\), however long the episode lasts.</li>
+<li><strong>Tolerance \(\tau\)</strong> is in outcome units, e.g. 25 bp of annualized net charge-offs. <strong>Persistence</strong> means at least 2 quarters. <strong>Groups</strong> are prespecified; discovering them costs \(k\log(eN/k)\) (Proposition D).</li>
+</ul>
+</div>
+</div>
+<h3>The three situations, and what the monitor reports in each</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Situation</th><th>Bias μ</th><th>Relative target θ</th><th>Report</th><th>Seen in simulation</th></tr></thead>
+<tbody>
+<tr><td>Risk rises and the model adapts (an observed driver moves)</td><td>\(\approx 0\): forecasts rise with outcomes</td><td>\(\approx 0\)</td><td>Nothing. A risk-level monitor flags the rise; that is a different question.</td><td>B2: monitor 0%, risk-level flag 100%</td></tr>
+<tr><td>Risk rises and the model adapts too slowly (unobserved shift)</td><td>Jumps to \(\delta\), then decays as the model re-learns, e.g. \(\delta(1-s/W)\)</td><td>Above \(\tau\) for about \(W(1-\tau/\delta)\) quarters</td><td>Certified group, window and lower bound on the excess. Actionable if the certificate comes before the episode ends.</td><td>B3: 100% / 99.7% / 50% for W = 20 / 8 / 4</td></tr>
+<tr><td>Isolated large loss, no persistent change</td><td>0</td><td>0</td><td>Nothing: validity does not depend on the size of one shock, and windows need at least 2 quarters</td><td>A7, B6: 0 false certifications</td></tr>
+<tr><td>System-wide miss proportional to exposure</td><td>\(d\lambda_i\) for all banks</td><td>\(\approx 0\) by construction</td><td>Left to the separate absolute system monitor (slow)</td><td>A8, B5: relative 0%</td></tr>
+</tbody></table></div>
+<h3>Counts are kept apart</h3>
+<p><strong>Episode count</strong> for group \(g\): the number of maximal runs of \(\theta_{g,t}>\tau\). Both boundaries are scored, because a lower confidence bound needs alternating certificates: a window above \(\tau\), then one below a recovery tolerance \(\tau'&lt;\tau\). <strong>Affected-group count</strong> \(M\): the number of groups with at least one episode, bounded from below by e-closed testing (Corollary E). <strong>Affected-bank count</strong>: not identified from group contrasts. It is reported descriptively inside certified groups and is not certified. <strong>Change-point counts</strong> of \(Y\) are not a target at all: an adaptive model absorbs them.</p>
+</div></section>
+
+<section id="compare" class="band"><div class="wrap">
+<h2>Existing methods either lose validity under common shocks or are capped at the time-series rate</h2>
+<p>Each row lists the precise null hypothesis and information, the guarantee, and the verdict in this problem. Rows tagged "abstract" were checked only at the abstract level in this session.</p>
+<div class="scroll"><table class="stack" id="cmp"><thead><tr><th>Method</th><th>Hypothesis and information</th><th>Error guarantee</th><th>Power or delay guarantee</th><th>Here</th></tr></thead><tbody></tbody></table></div>
+<h3>Worked counterexample (case A3: 400 runs, 200 banks, common shock with \(\sigma_\xi=\sigma=1\), group bias 0.75 against \(\tau=0.25\) from quarter 24)</h3>
+<div class="cols">
+<div class="scroll"><table id="cex"><thead><tr><th>Procedure, same α and windows</th><th class="n">False, stable null</th><th class="n">Detected</th><th class="n">Median delay</th><th>Shortfall</th></tr></thead><tbody></tbody></table></div>
+<div>
+<p><strong>Why (a) and (b) fail is a theorem, not a tuning issue.</strong> Factor-adjusted per bank, a 12-quarter window carries information \(12\times0.5^2=3\), far below \(2\log(N\cdot|\mathcal W|/\alpha)=28.2\). For the group average, the common shock caps information at \(0.5^2/(\bar\lambda^2\sigma_\xi^2+\sigma^2/20)\approx0.24\) per quarter, about 2.9 per window, against 22.2 needed. The relative contrast carries \(0.5^2/(\sigma^2(1/20+1/180))=4.5\) per quarter and crosses the threshold in 5 to 8 quarters.</p>
+<p><strong>Reduction.</strong> For the absolute target, the E-backtesting e-process on the group average is already rate-optimal (Theorem B), so the problem is solved. The proposed monitor is the same e-process machinery applied to a predictable contrast. The novelty therefore cannot be claimed for the procedure. It has to come from the choice of target, from its identifiability, and from the limits in Theorem C.</p>
+</div>
+</div>
+</div></section>
+
+<section id="theorem" class="band"><div class="wrap">
+<h2>The theorem worth pursuing: exact validity, two rates of information, and a harm–information limit for adaptive forecasters</h2>
+<p><strong>Model class.</strong> \(e_{i,t}=\mu_{i,t}+\lambda_i\xi_t+\varepsilon_{i,t}\), with \(\mu_{\cdot,t}\in\mathcal F_{t-1}\) and \((\xi_t,\varepsilon_{\cdot,t})\) conditionally mean zero, \(\lambda_i\in[\lambda_{\min},\lambda_{\max}]\), and weakly cross-correlated \(\varepsilon\) with conditional variance at most \(\sigma^2\). The forecaster, the source of \(\mu\), and the biases of banks outside the group are unrestricted. This is the analogue of Jia's Condition (6), which constrains only the overfitted fits. Labels: <span class="tag k">known lemma</span> <span class="tag a">direct adaptation</span> <span class="tag u">unresolved</span></p>
+<div class="panel"><p><strong>Theorem A (validity).</strong> <span class="tag k">known lemma</span> <span class="tag a">direct adaptation</span> Suppose \(v_t\in\mathcal F_{t-1}\) bounds the conditional sub-Gaussian variance proxy of \(X_{g,t}-\theta_{g,t}\), where \(X_{g,t}=\bar e_{g,t}-\beta_{g,t}\bar e_{-g,t}\). (After one-sided clipping \(X'=\min(X,c_t)\), a Bennett-type proxy suffices.) Then the window scan with threshold \(\log(m|\mathcal W|/\alpha)\) has \(\Pr(\text{any false certification by }T)\le\alpha\). This holds for any adaptive forecaster, any predictable \(\beta\), and arbitrary dependence across groups.</p>
+<p><em>Proof outline.</em> For \(\lambda\ge0\), \(\exp\{\lambda\sum(X-\tau)-\tfrac{\lambda^2}{2}\sum v\}\le M_b(\lambda)\exp\{\lambda\sum(\theta-\tau)\}\), where \(M\) is a nonnegative supermartingale. On the null event the last factor is at most 1. Mixing over \(\lambda\) with a half-normal prior and applying Markov's inequality gives the window bound; a union bound over groups and windows finishes. Clipping keeps validity because \(\mathbb E[\min(X,c)\mid\mathcal F]\le\mathbb E[X\mid\mathcal F]\). For an unbounded horizon, use e-detector sums (Shin, Ramdas and Rinaldo) instead.</p></div>
+<div class="panel pk"><p><strong>Theorem A′ (estimated scale).</strong> <span class="tag u">unresolved, first technical step</span> Use \(\hat v_t=c\,\hat\sigma^2_t(1/k+\beta_t^2/(N-k))\), with \(\hat\sigma_t^2\) the cross-sectional variance of residuals from past quarters (about \(N\) degrees of freedom per quarter). Claim: \(\Pr(\text{false})\le\alpha+o(1)\) as \(N,k\to\infty\) with \(T\) fixed. This needs (i) a conditional CLT for \(\bar\varepsilon_g-\beta\bar\varepsilon_{-g}\) under weak dependence, uniformly over windows, and (ii) control of the loading-mismatch term \((\bar\lambda_g-\hat\beta\bar\lambda_{-g})\xi_t\). Its variance is \(O(\sigma^2/(kt))\), which is <em>not</em> negligible relative to \(\sigma^2/k\) early in monitoring; the simulations absorb it with \(c=1.25\). Exact finite-sample validity under heavy tails is open: range-based (betting) bounds lose the \(\sqrt k\) gain.</p></div>
+<div class="panel"><p><strong>Theorem B (two rates).</strong> <span class="tag a">direct adaptation</span> Gaussian case, with \(\lambda,\sigma,\sigma_\xi\) known. (i) <em>Absolute target.</em> Any level-\(\alpha\) test of \(\bar\mu_g\le\tau\) over \(L\) quarters has power at most \(\alpha+\tfrac12\sqrt{L(\Delta-\tau)^2/(\bar\lambda_g^2\sigma_\xi^2)}\) against \(\mu_g\equiv\Delta\), <em>whatever \(k\) and \(N\)</em>. (ii) <em>Relative target.</em> The same alternative carries \((\Delta-\tau)^2/\{\sigma^2(1/k+\beta^2/(N-k))\}\) per quarter, and the scan attains it up to the multiplicity logarithm.</p>
+<p><em>Proof outline.</em> The absolute null contains the point "all banks shifted by \(-s\lambda_i\)", with \(s=(\Delta-\tau)/\bar\lambda_g\). By Woodbury, its Mahalanobis length per quarter is \(s^2\lambda^\top\Sigma^{-1}\lambda\le s^2/\sigma_\xi^2\); Le Cam's two-point bound then gives (i). The relative contrast annihilates \(\lambda\), so the least-favourable direction is gone. This is the alpha-versus-risk-premium distinction familiar from large-N factor pricing tests (Pesaran and Yamagata), here applied to forecast monitoring.</p></div>
+<div class="panel pk"><p><strong>Theorem C (harm–information limit; the core claim).</strong> <span class="tag k">(i) known lemmas</span> <span class="tag a">(ii)–(iii) adaptation</span> <span class="tag u">matching multiplicity term</span> Let \(\theta_s\) be the relative-bias path after an unmodelled shift, with episode \(E=\{s:\theta_s>\tau\}\), peak \(\delta\), harm \(H=\sum_E(\theta_s-\tau)\), and information \(I=\sum_E(\theta_s-\tau)^2/v\).</p>
+<p>(i) Any procedure with false-certification probability at most \(\alpha\) satisfies \(\Pr(\text{certify within }E)\le p^*(I)\), where \(\mathrm{kl}(p^*\Vert\alpha)=I/2\); and \(I\le(\delta-\tau)H/v\). Certainty is impossible below \(I=2\log(1/\alpha)\approx6\).</p>
+<p>(ii) The learner fixes the path, so the limit is explicit in the forecaster:</p>
+<div class="math">\[\begin{aligned}\text{rolling window }W:&\quad I\approx\frac{W(\delta-\tau)^3}{3\delta v}\\ \text{EWMA, rate }\eta:&\quad I\approx\frac{(\delta^2-\tau^2)/2-2\tau(\delta-\tau)+\tau^2\log(\delta/\tau)}{\eta v}\\ \text{expanding, }n_0\text{ prior quarters}:&\quad I\approx\frac{n_0\{\delta^2-\tau^2-2\tau\delta\log(\delta/\tau)\}}{v}\end{aligned}\]</div>
+<p>With \(v=\sigma^2(1/k+\beta^2/(N-k))\), this states the roles of magnitude, duration (through the learner's memory), tolerance and group size. Faster learners shorten the window in which a review is still useful.</p>
+<p>(iii) The scan with \(L_{\max}\ge\tfrac23|E|\) certifies within \(E\) with probability tending to 1 when \(\tfrac89 I\ge2\log(m|\mathcal W|/\alpha)(1+\epsilon)\). The factor \(8/9\) is the best single window's share of a linearly decaying path; the simulations give 0.893.</p>
+<p><em>Open part.</em> A lower bound that includes \(\log(mT/\alpha)\) for an unknown onset and group (Lai-type), closing the gap seen in the chart, and a careful comparison with the transient change-detection optimality results of Zou, Fellouris and Veeravalli.</p></div>
+<div class="cols">
+<div class="panel"><p><strong>Proposition D (cost of discovering the group).</strong> <span class="tag k">known</span> For an unknown group of size \(k\) among \(N\) banks, the threshold grows by \(\log\binom Nk\approx k\log(eN/k)\). Per-bank information must then exceed about \(2\log(eN/k)\), so the pooling gain cancels; this is the sparse-detection boundary. Simulation A4: detection falls from 0.998 to 0 at excess 0.5, and the delay rises from 2 to 11 quarters at excess 1.5.</p></div>
+<div class="panel"><p><strong>Corollary E (counts).</strong> <span class="tag a">direct adaptation of Jia's \(\hat K_{\min}\)</span> \(E_g=|\mathcal W|^{-1}\sum_wE_{g,w}\) is an e-value for "no episode in \(g\)". Reject "at most \(r\) groups affected" when the mean of the \(m-r\) smallest \(E_g\) is at least \(1/\alpha\). Then \(\hat M_{\min}\), the first \(r\) not rejected, satisfies \(\Pr(\hat M_{\min}>M)\le\alpha\). Alternating up/down certificates do the same for episode counts.</p></div>
+</div>
+<h3>What transfers from Jia's paper</h3>
+<div class="scroll"><table class="stack" id="jia"><thead><tr><th>Element</th><th>In the AAAI paper</th><th>Here</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+<h3>Beyond banking</h3>
+<p>Nothing above uses banking beyond the panel structure: one deployed model, many institutions, prespecified peer groups, and a shared shock. Hospital monitoring of a deployed clinical risk model is the clearest second case. There, respiratory seasons are the common shock, hospital types are the groups, and outcomes arrive with reporting lags. Feng and coauthors study the single-stream version, monitoring ML risk algorithms under confounding medical interventions. The same estimand and procedure apply unchanged; a second dataset should be added only once Theorem C is settled.</p>
+</div></section>
+
+<section id="sims" class="band"><div class="wrap">
+<h2>Simulations with exact truth and a matched error criterion: zero false certifications for the proposed monitor in every case</h2>
+<div class="cols">
+<div>
+<h3>Design A: transparent</h3>
+<p>\(e_{i,t}=\mu_{i,t}+\lambda_i\xi_t+\varepsilon_{i,t}\), with \(N=200\), ten prespecified groups of 20, \(T=48\), monitoring from \(t_0=12\), \(\lambda\sim U(.5,1.5)\), \(\sigma_\xi=\sigma=1\), \(\tau=0.25\), \(\alpha=0.05\), 330 windows per unit, 400 runs. Truth is the \(\mu\) array itself. Biases are \(\tau\) plus an excess of 0.5 or 1.5 from quarter 24 (A6: 0.4 from the start, then worse from quarter 30). A7 adds \(\xi_{30}=6\) and a +8 loss at one bank.</p>
+</div>
+<div>
+<h3>Design B: end-to-end</h3>
+<p>\(Y_{i,t}=a_i+0.8x_{i,t-1}+\gamma_i(t)+\lambda_i\xi_t+\varepsilon_{i,t}\), with AR(1) drivers (\(\phi=0.7\)) and a rolling fixed-effects OLS forecaster re-estimated each quarter on the previous \(W\) quarters only. Exact truth: \(\mu=a+0.8x_{t-1}+\gamma+\lambda\rho_\xi\xi_{t-1}-\widehat m\). The forecaster's own estimation noise is therefore part of the bias, as it should be. \(T=64\), monitoring from 24, shift at 32, \(\delta_0=1.5\), 300 runs. Stressors are added one at a time.</p>
+</div>
+</div>
+<h3>Design A: share of runs with any false certification (target ≤ τ certified)</h3>
+<div class="scroll"><table id="ta-f"></table></div>
+<h3>Design A: share detected after onset, with median delay in quarters</h3>
+<div class="scroll"><table id="ta-d"></table></div>
+<p class="note">Detection counts the first certification at or after onset, for group 0 (for A4, any unit). A5 also reports "actionable": certified before the 4-quarter episode ends. Cells left blank were not run (top-K and history-relative run only where they answer the case). Pink cells belong to a procedure whose false-certification rate exceeded α = 5% in that case.</p>
+<h3>Design B: adaptive forecaster, with stressors added in stages</h3>
+<div class="scroll"><table id="tb"></table></div>
+<p class="note">"Before end" means certified while the exact relative bias still exceeded τ. In B5 there is no relative episode, so detection there would be false by construction. The risk-level monitor applies the same machinery to the outcome level itself, so it flags situations 1 and 2 alike.</p>
+</div></section>
+
+<section id="data" class="band"><div class="wrap">
+<h2>Public data: the chain is complete on paper, but no real extract could be pulled from this session</h2>
+<p>This session's network blocks every host that serves bank data (each returned HTTP 403 from the proxy). <strong>No actual extract was obtained</strong>, so nothing below is verified on real records. Instead, the extraction and baseline pipeline was written and tested end to end on a mock panel with known quarterly flows. The YTD-to-quarterly conversion reproduced the true flows to \(10^{-13}\), set the quarter after a missing filing to missing, and excluded the merger quarter.</p>
+<div class="scroll"><table class="stack" id="feas"><thead><tr><th>Source</th><th>What it supplies</th><th>Coverage and identifiers</th><th>Lags, revisions, mergers</th><th>Status here</th></tr></thead><tbody></tbody></table></div>
+<div class="cols">
+<div>
+<h3>Outcome, verified on mock data</h3>
+<div class="math">\[\text{NCO}^{\text{ytd}}_{q}=\text{charge-offs}^{\text{ytd}}_q-\text{recoveries}^{\text{ytd}}_q,\qquad \text{NCO}_q=\begin{cases}\text{NCO}^{\text{ytd}}_q & q=\text{Q1}\\ \text{NCO}^{\text{ytd}}_q-\text{NCO}^{\text{ytd}}_{q-1}&\text{otherwise}\end{cases}\]</div>
+<p>The rate is \(400\,\text{NCO}_q/\overline{\text{loans}}\), in annualized percent. FFIEC items are RIAD4635 and RIAD4605 (Schedule RI-B), with loans RCON/RCFD2122; the FDIC equivalents are DRLNLS, CRLNLS and LNLSGR. The provision item changes under CECL from 2020, so provisions are used only as a lagged feature, never as the outcome. Loss rates are bounded below (near 0), which permits bounded-below betting e-processes per bank.</p>
+<h3>Reproducible baseline</h3>
+<p>Each quarter, the next-quarter NCO rate is regressed on its own lag, the noncurrent-loan ratio, the allowance ratio and loan growth, with bank fixed effects, on a rolling 20-quarter window. The model is re-estimated each quarter using only quarters already filed; entrants get the pooled intercept. The analysis is <strong>pseudo-real-time</strong>: it uses final-vintage data, because CDR regenerates bulk files as amendments arrive, and assumes a 30–45 day filing lag (\(h=1\)). A conservative run uses \(h=2\), with odd and even quarters interleaved.</p>
+</div>
+<div>
+<h3>Real-data evaluation at fixed review capacity</h3>
+<p>Each quarter, \(C\) banks (say 2%) are reviewed. The baseline list takes the top \(C\) by forecast. The augmented list reserves slots for banks in certified groups, ranked by recent excess error. Comparisons: capture of FDIC failures and of top-1% loss quarters in the next 4–8 quarters, lead time, and calibration after recalibrating certified groups. Groups are FDIC specialization crossed with asset size, fixed at \(t_0\). Candidate episodes, not yet checked: farm and energy banks 1985–88, New England and California real estate 1989–92, and construction and CRE lenders 2007–11. The first two need pre-2001 data, from the NY Fed or from FDIC if its coverage reaches that far.</p>
+<h3>Semi-synthetic design</h3>
+<p>Fit a stable reference model to the real panel (fixed effects, slopes, loadings \(\hat\lambda_i\)). Resample its residuals by whole quarters, which keeps the common shock and keeps real entry, exit and missingness. Then inject a bias path \(\delta\cdot k(s)\) into one real peer group, multiplicatively so losses stay nonnegative. Truth is known exactly, and the evaluation concerns the added intervention only.</p>
+</div>
+</div>
+<h3>To run where the hosts are reachable</h3>
+<p class="note">Script: <code>research/bank-risk-monitoring/code/bank_extract.py</code>. Field names follow the sources' public definitions and must be checked on the first run; the script stops if a field is missing.</p>
+<pre id="cmds">python3 bank_extract.py fetch --start 2001 --end 2024 --out data/
+python3 bank_extract.py build --data data/ --out panel.parquet
+python3 bank_extract.py check --data data/ --ffiec-dir cdr_bulk/
+python3 bank_extract.py baseline --panel panel.parquet --out errors.parquet --window 20</pre>
+<button class="copy" id="copybtn" type="button">Copy commands</button>
+</div></section>
+
+<section id="decision" class="band"><div class="wrap">
+<h2>Recommendation: narrow, with separate reasons for theory and data</h2>
+<div class="cols">
+<div>
+<h3>Theoretical novelty: moderate, conditional on Theorem C</h3>
+<ul>
+<li>The procedure is a reduction: existing e-processes applied to a predictable contrast. It cannot carry the claim.</li>
+<li>Theorem B justifies the target. It adapts known factor-model facts, so it supports the paper but does not stand alone.</li>
+<li>Theorem C is the candidate core. It gives the limit of detection before self-correction, written in terms of the learner's adaptation kernel, with matching achievability. Its risk is overlap with transient change-detection theory.</li>
+<li>Theorem A′ (validity with an estimated scale under cross-sectional asymptotics) is required for practice and is the first technical step.</li>
+</ul>
+<h3>Evidence for a JASA claim, versus an application extension</h3>
+<p><strong>JASA-level</strong> requires three things. First, Theorem C proved with upper and lower bounds that match up to constants, including the \(\log(mT/\alpha)\) term, and shown not to follow from the transient-detection results. Second, Theorem A′ proved. Third, the monitor must add lead time or capture at fixed review capacity in at least two historical episodes, and the same estimand must work on a second institutional panel. <strong>Application extension</strong>: Theorem A plus simulations, or Theorem C reduced to a corollary of existing results. In that case the contribution is the supervisory framing, which suits an applied-statistics or financial-econometrics venue.</p>
+</div>
+<div>
+<h3>Empirical feasibility: plausible, unverified</h3>
+<ul>
+<li>FDIC, FFIEC and NY Fed sources cover outcome, drivers, identifiers, failures and structure changes; FDIC start years still need checking, and the NY Fed files reach back to 1959.</li>
+<li>Not verified here: field coverage, missingness, merger-flag quality, and whether real relative errors show peer-group episodes at all.</li>
+<li>Known breaks: CECL in 2020, mergers, changes in peer-group membership, heavy tails and many zeros at small banks, and final-vintage revisions.</li>
+<li>The monitored model is the researchers' proxy model, not a bank's internal one.</li>
+</ul>
+<h3>Stop if</h3>
+<ul>
+<li>the first extract shows no peer-group structure in baseline errors beyond the system component (for example, nothing for construction lenders in 2007–10);</li>
+<li>Theorem C turns out to follow from existing transient-detection bounds and the multiplicity gap cannot be closed.</li>
+</ul>
+<h3>Next four steps</h3>
+<ol>
+<li>Allow the data hosts; run fetch, build and check (about a day), and report the audit table.</li>
+<li>Run the baseline plus monitor on 2001–2012 with specialization × size groups.</li>
+<li>Prove the unknown-onset lower bound in Theorem C, then Theorem A′.</li>
+<li>Run the semi-synthetic injections on the real panel.</li>
+</ol>
+<p class="note">Computation and quantum: no bottleneck was measured. All of Design A (400 runs, 13 cells, 7 procedures) ran in minutes on 4 CPU cores, and a real panel of under 10,000 banks is of similar size. There is nothing to assess yet.</p>
+</div>
+</div>
+</div></section>
+
+<section id="refs" class="band"><div class="wrap">
+<h2>Sources and files</h2>
+<ul class="refs" id="reflist"></ul>
+<p class="note">Code in <code>research/bank-risk-monitoring/code/</code>: <code>monitor.py</code> (procedures), <code>design_a.py</code>, <code>design_b.py</code>, <code>bank_extract.py</code>, <code>chart_data.py</code>. Results in <code>research/bank-risk-monitoring/results/</code>.</p>
+</div></section>
+<footer class="band"><div class="wrap">Simulated results only; no real bank data was processed. Seeds: Design A 2026, Design B 2027.</div></footer>
+
+<script>
+{
+const DA={
+ "A1 stable, calibrated | excess 0.5": {
+  "per-bank, raw (e-d-Bonferroni type)": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  },
+  "per-bank, factor-adjusted": {
+   "false": 0.0075,
+   "detect": 0.0,
+   "delay": null
+  },
+  "group mean, absolute target": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  },
+  "group mean, independence variance (naive)": {
+   "false": 0.3275,
+   "detect": 0.11,
+   "delay": 11.5
+  },
+  "group, factor-adjusted relative (proposed)": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  },
+  "top-K discovery, factor-adjusted": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  }
+ },
+ "A2 higher risk, correctly forecast | excess 0.5": {
+  "per-bank, raw (e-d-Bonferroni type)": {
+   "false": 0.0175,
+   "detect": 0.005,
+   "delay": 12.0
+  },
+  "per-bank, factor-adjusted": {
+   "false": 0.0175,
+   "detect": 0.0,
+   "delay": null
+  },
+  "group mean, absolute target": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  },
+  "group mean, independence variance (naive)": {
+   "false": 0.685,
+   "detect": 0.42,
+   "delay": 12.5
+  },
+  "group, factor-adjusted relative (proposed)": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  }
+ },
+ "A3 persistent, peer group | excess 0.5": {
+  "per-bank, raw (e-d-Bonferroni type)": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  },
+  "per-bank, factor-adjusted": {
+   "false": 0.0025,
+   "detect": 0.0025,
+   "delay": 9.0
+  },
+  "group mean, absolute target": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  },
+  "group mean, independence variance (naive)": {
+   "false": 0.355,
+   "detect": 0.85,
+   "delay": 9.0
+  },
+  "group, factor-adjusted relative (proposed)": {
+   "false": 0.0,
+   "detect": 0.9975,
+   "delay": 8.0
+  }
+ },
+ "A4 persistent, unknown group | excess 0.5": {
+  "per-bank, raw (e-d-Bonferroni type)": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  },
+  "per-bank, factor-adjusted": {
+   "false": 0.005,
+   "detect": 0.0,
+   "delay": null
+  },
+  "group mean, absolute target": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  },
+  "group mean, independence variance (naive)": {
+   "false": 0.37,
+   "detect": 0.315,
+   "delay": 11.0
+  },
+  "group, factor-adjusted relative (proposed)": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  },
+  "top-K discovery, factor-adjusted": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  }
+ },
+ "A5 4-quarter episode | excess 0.5": {
+  "per-bank, raw (e-d-Bonferroni type)": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null,
+   "actionable": 0.0
+  },
+  "per-bank, factor-adjusted": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null,
+   "actionable": 0.0
+  },
+  "group mean, absolute target": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null,
+   "actionable": 0.0
+  },
+  "group mean, independence variance (naive)": {
+   "false": 0.34,
+   "detect": 0.285,
+   "delay": 4.0,
+   "actionable": 0.16
+  },
+  "group, factor-adjusted relative (proposed)": {
+   "false": 0.0,
+   "detect": 0.0875,
+   "delay": 4.0,
+   "actionable": 0.0875
+  }
+ },
+ "A6 old bias, then worse | excess 0.5": {
+  "per-bank, raw (e-d-Bonferroni type)": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  },
+  "per-bank, factor-adjusted": {
+   "false": 0.0025,
+   "detect": 0.0,
+   "delay": null
+  },
+  "group mean, absolute target": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  },
+  "group mean, independence variance (naive)": {
+   "false": 0.2975,
+   "detect": 0.585,
+   "delay": 6.0
+  },
+  "group, factor-adjusted relative (proposed)": {
+   "false": 0.0,
+   "detect": 1.0,
+   "delay": 5.0
+  },
+  "group, relative to own history (proposed)": {
+   "false": 0.0,
+   "detect": 0.01,
+   "delay": 13.0
+  }
+ },
+ "A7 one-off large losses | excess 0.5": {
+  "per-bank, raw (e-d-Bonferroni type)": {
+   "false": 0.005,
+   "detect": 0.0,
+   "delay": null
+  },
+  "per-bank, factor-adjusted": {
+   "false": 0.0025,
+   "detect": 0.0025,
+   "delay": 8.0
+  },
+  "group mean, absolute target": {
+   "false": 0.0025,
+   "detect": 0.0,
+   "delay": null
+  },
+  "group mean, independence variance (naive)": {
+   "false": 0.475,
+   "detect": 0.2675,
+   "delay": 7.0
+  },
+  "group, factor-adjusted relative (proposed)": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  }
+ },
+ "A8 system-wide underestimation | excess 0.5": {
+  "per-bank, raw (e-d-Bonferroni type)": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  },
+  "per-bank, factor-adjusted": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  },
+  "group mean, absolute target": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  },
+  "group mean, independence variance (naive)": {
+   "false": 0.0725,
+   "detect": 0.8625,
+   "delay": 10.0
+  },
+  "group, factor-adjusted relative (proposed)": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  }
+ },
+ "A3 persistent, peer group | excess 1.5": {
+  "per-bank, raw (e-d-Bonferroni type)": {
+   "false": 0.0,
+   "detect": 0.1625,
+   "delay": 14.0
+  },
+  "per-bank, factor-adjusted": {
+   "false": 0.0,
+   "detect": 0.33,
+   "delay": 14.0
+  },
+  "group mean, absolute target": {
+   "false": 0.0,
+   "detect": 0.1975,
+   "delay": 15.0
+  },
+  "group mean, independence variance (naive)": {
+   "false": 0.31,
+   "detect": 0.965,
+   "delay": 3.0
+  },
+  "group, factor-adjusted relative (proposed)": {
+   "false": 0.0,
+   "detect": 1.0,
+   "delay": 2.0
+  }
+ },
+ "A4 persistent, unknown group | excess 1.5": {
+  "per-bank, raw (e-d-Bonferroni type)": {
+   "false": 0.0025,
+   "detect": 0.1825,
+   "delay": 15.0
+  },
+  "per-bank, factor-adjusted": {
+   "false": 0.0,
+   "detect": 0.36,
+   "delay": 16.0
+  },
+  "group mean, absolute target": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  },
+  "group mean, independence variance (naive)": {
+   "false": 0.4275,
+   "detect": 0.53,
+   "delay": 12.0
+  },
+  "group, factor-adjusted relative (proposed)": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  },
+  "top-K discovery, factor-adjusted": {
+   "false": 0.0,
+   "detect": 0.965,
+   "delay": 11.0
+  }
+ },
+ "A5 4-quarter episode | excess 1.5": {
+  "per-bank, raw (e-d-Bonferroni type)": {
+   "false": 0.0025,
+   "detect": 0.0025,
+   "delay": 4.0,
+   "actionable": 0.0025
+  },
+  "per-bank, factor-adjusted": {
+   "false": 0.0025,
+   "detect": 0.01,
+   "delay": 3.5,
+   "actionable": 0.0075
+  },
+  "group mean, absolute target": {
+   "false": 0.0,
+   "detect": 0.0025,
+   "delay": 3.0,
+   "actionable": 0.0025
+  },
+  "group mean, independence variance (naive)": {
+   "false": 0.3,
+   "detect": 0.8125,
+   "delay": 3.0,
+   "actionable": 0.7475
+  },
+  "group, factor-adjusted relative (proposed)": {
+   "false": 0.0,
+   "detect": 1.0,
+   "delay": 2.0,
+   "actionable": 1.0
+  }
+ },
+ "A6 old bias, then worse | excess 1.5": {
+  "per-bank, raw (e-d-Bonferroni type)": {
+   "false": 0.0,
+   "detect": 0.2025,
+   "delay": 12.0
+  },
+  "per-bank, factor-adjusted": {
+   "false": 0.0,
+   "detect": 0.49,
+   "delay": 12.0
+  },
+  "group mean, absolute target": {
+   "false": 0.0,
+   "detect": 0.3375,
+   "delay": 11.0
+  },
+  "group mean, independence variance (naive)": {
+   "false": 0.3175,
+   "detect": 0.6675,
+   "delay": 2.0
+  },
+  "group, factor-adjusted relative (proposed)": {
+   "false": 0.0,
+   "detect": 1.0,
+   "delay": 2.0
+  },
+  "group, relative to own history (proposed)": {
+   "false": 0.0,
+   "detect": 1.0,
+   "delay": 2.5
+  }
+ },
+ "A8 system-wide underestimation | excess 1.5": {
+  "per-bank, raw (e-d-Bonferroni type)": {
+   "false": 0.0025,
+   "detect": 0.18,
+   "delay": 13.0
+  },
+  "per-bank, factor-adjusted": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  },
+  "group mean, absolute target": {
+   "false": 0.0,
+   "detect": 0.2275,
+   "delay": 16.0
+  },
+  "group mean, independence variance (naive)": {
+   "false": 0.0675,
+   "detect": 0.97,
+   "delay": 3.0
+  },
+  "group, factor-adjusted relative (proposed)": {
+   "false": 0.0,
+   "detect": 0.0,
+   "delay": null
+  }
+ }
+};
+const DB={
+ "config": {
+  "N": 200,
+  "K": 20,
+  "NG": 10,
+  "T": 64,
+  "t0": 24,
+  "t1": 32,
+  "alpha": 0.05,
+  "tau": 0.25,
+  "phi": 0.7,
+  "beta": 0.8,
+  "reps": 300,
+  "seed": 2027
+ },
+ "cases": {
+  "B1 stable mechanism (W=8)": {
+   "_frac_reps_group0_target_above_tau_pre_change": 0.01,
+   "group relative, factor-adjusted (proposed)": {
+    "false": 0.0,
+    "detect": 0.0,
+    "delay": null
+   },
+   "group mean, absolute target": {
+    "false": 0.0,
+    "detect": 0.0,
+    "delay": null
+   },
+   "group mean, independence variance (naive)": {
+    "false": 0.27666666666666667,
+    "detect": 0.18333333333333332,
+    "delay": 17.0
+   },
+   "risk-level monitor (flags rising Y)": {
+    "flag_group0": 0.0,
+    "flag_any": 0.0
+   }
+  },
+  "B2 risk rises via observed driver, model adapts (W=8)": {
+   "_frac_reps_group0_target_above_tau_pre_change": 0.006666666666666667,
+   "group relative, factor-adjusted (proposed)": {
+    "false": 0.0,
+    "detect": 0.0,
+    "delay": null
+   },
+   "group mean, absolute target": {
+    "false": 0.0,
+    "detect": 0.0,
+    "delay": null
+   },
+   "group mean, independence variance (naive)": {
+    "false": 0.21333333333333335,
+    "detect": 0.18,
+    "delay": 20.0
+   },
+   "risk-level monitor (flags rising Y)": {
+    "flag_group0": 1.0,
+    "flag_any": 1.0
+   }
+  },
+  "B3 unobserved group shift 1.5, slow learner (W=20)": {
+   "_episode_quarters_median": 17.0,
+   "_frac_reps_group0_target_above_tau_pre_change": 0.0,
+   "group relative, factor-adjusted (proposed)": {
+    "false": 0.0,
+    "detect": 1.0,
+    "delay": 2.0,
+    "before_end": 1.0
+   },
+   "group mean, absolute target": {
+    "false": 0.0,
+    "detect": 0.0033333333333333335,
+    "delay": 9.0,
+    "before_end": 0.0033333333333333335
+   },
+   "group mean, independence variance (naive)": {
+    "false": 0.39,
+    "detect": 0.9366666666666666,
+    "delay": 4.0,
+    "before_end": 0.9166666666666666
+   },
+   "risk-level monitor (flags rising Y)": {
+    "flag_group0": 1.0,
+    "flag_any": 1.0
+   }
+  },
+  "B3 unobserved group shift 1.5, W=8": {
+   "_episode_quarters_median": 7.0,
+   "_frac_reps_group0_target_above_tau_pre_change": 0.0033333333333333335,
+   "group relative, factor-adjusted (proposed)": {
+    "false": 0.0,
+    "detect": 0.9966666666666667,
+    "delay": 2.0,
+    "before_end": 0.9966666666666667
+   },
+   "group mean, absolute target": {
+    "false": 0.0,
+    "detect": 0.0,
+    "delay": null,
+    "before_end": 0.0
+   },
+   "group mean, independence variance (naive)": {
+    "false": 0.22333333333333333,
+    "detect": 0.67,
+    "delay": 3.0,
+    "before_end": 0.6
+   },
+   "risk-level monitor (flags rising Y)": {
+    "flag_group0": 1.0,
+    "flag_any": 1.0
+   }
+  },
+  "B3 unobserved group shift 1.5, fast learner (W=4)": {
+   "_episode_quarters_median": 4.0,
+   "_frac_reps_group0_target_above_tau_pre_change": 0.11,
+   "group relative, factor-adjusted (proposed)": {
+    "false": 0.0,
+    "detect": 0.49666666666666665,
+    "delay": 2.0,
+    "before_end": 0.49666666666666665
+   },
+   "group mean, absolute target": {
+    "false": 0.0,
+    "detect": 0.0,
+    "delay": null,
+    "before_end": 0.0
+   },
+   "group mean, independence variance (naive)": {
+    "false": 0.13,
+    "detect": 0.3333333333333333,
+    "delay": 3.0,
+    "before_end": 0.25666666666666665
+   },
+   "risk-level monitor (flags rising Y)": {
+    "flag_group0": 1.0,
+    "flag_any": 1.0
+   }
+  },
+  "B4 = B3(W=8) + AR(1) common shock rho=0.5": {
+   "_episode_quarters_median": 7.0,
+   "_frac_reps_group0_target_above_tau_pre_change": 0.016666666666666666,
+   "group relative, factor-adjusted (proposed)": {
+    "false": 0.0,
+    "detect": 0.9933333333333333,
+    "delay": 2.0,
+    "before_end": 0.9933333333333333
+   },
+   "group mean, absolute target": {
+    "false": 0.0,
+    "detect": 0.02,
+    "delay": 5.5,
+    "before_end": 0.016666666666666666
+   },
+   "group mean, independence variance (naive)": {
+    "false": 0.31666666666666665,
+    "detect": 0.7766666666666666,
+    "delay": 3.0,
+    "before_end": 0.6133333333333333
+   },
+   "risk-level monitor (flags rising Y)": {
+    "flag_group0": 1.0,
+    "flag_any": 1.0
+   }
+  },
+  "B4 = B3(W=8) + t3 heavy tails": {
+   "_episode_quarters_median": 7.0,
+   "_frac_reps_group0_target_above_tau_pre_change": 0.006666666666666667,
+   "group relative, factor-adjusted (proposed)": {
+    "false": 0.0,
+    "detect": 0.9933333333333333,
+    "delay": 2.0,
+    "before_end": 0.9933333333333333
+   },
+   "group mean, absolute target": {
+    "false": 0.0,
+    "detect": 0.0,
+    "delay": null,
+    "before_end": 0.0
+   },
+   "group mean, independence variance (naive)": {
+    "false": 0.37666666666666665,
+    "detect": 0.7533333333333333,
+    "delay": 3.0,
+    "before_end": 0.6666666666666666
+   },
+   "risk-level monitor (flags rising Y)": {
+    "flag_group0": 1.0,
+    "flag_any": 1.0
+   }
+  },
+  "B4 = B3(W=8) + 10% missing reports": {
+   "_episode_quarters_median": 7.0,
+   "_frac_reps_group0_target_above_tau_pre_change": 0.01,
+   "group relative, factor-adjusted (proposed)": {
+    "false": 0.0,
+    "detect": 0.9866666666666667,
+    "delay": 2.0,
+    "before_end": 0.9866666666666667
+   },
+   "group mean, absolute target": {
+    "false": 0.0,
+    "detect": 0.0,
+    "delay": null,
+    "before_end": 0.0
+   },
+   "group mean, independence variance (naive)": {
+    "false": 0.41,
+    "detect": 0.7233333333333334,
+    "delay": 3.0,
+    "before_end": 0.6666666666666666
+   },
+   "risk-level monitor (flags rising Y)": {
+    "flag_group0": 1.0,
+    "flag_any": 1.0
+   }
+  },
+  "B4 = B3(W=8) + 2-quarter horizon (interleaved monitor)": {
+   "_episode_quarters_median": 8.0,
+   "_frac_reps_group0_target_above_tau_pre_change": 0.013333333333333334,
+   "group relative, factor-adjusted (proposed)": {
+    "false": 0.0,
+    "detect": 0.8266666666666667,
+    "delay": 3.0,
+    "before_end": 0.8266666666666667
+   },
+   "group mean, absolute target": {
+    "false": 0.0,
+    "detect": 0.0,
+    "delay": null,
+    "before_end": 0.0
+   },
+   "group mean, independence variance (naive)": {
+    "false": 0.24,
+    "detect": 0.6633333333333333,
+    "delay": 4.0,
+    "before_end": 0.5733333333333334
+   },
+   "risk-level monitor (flags rising Y)": {
+    "flag_group0": 1.0,
+    "flag_any": 1.0
+   }
+  },
+  "B1t null + t3 tails + AR shock + 10% missing (W=8)": {
+   "_frac_reps_group0_target_above_tau_pre_change": 0.013333333333333334,
+   "group relative, factor-adjusted (proposed)": {
+    "false": 0.0,
+    "detect": 0.0,
+    "delay": null
+   },
+   "group mean, absolute target": {
+    "false": 0.0,
+    "detect": 0.0,
+    "delay": null
+   },
+   "group mean, independence variance (naive)": {
+    "false": 0.43666666666666665,
+    "detect": 0.5666666666666667,
+    "delay": 14.0
+   },
+   "risk-level monitor (flags rising Y)": {
+    "flag_group0": 0.0,
+    "flag_any": 0.0
+   }
+  },
+  "B5 system-wide unobserved shift 1.5 (W=20)": {
+   "_episode_quarters_median": 0.0,
+   "_frac_reps_group0_target_above_tau_pre_change": 0.0,
+   "group relative, factor-adjusted (proposed)": {
+    "false": 0.0,
+    "detect": 0.0,
+    "delay": null,
+    "before_end": 0.0
+   },
+   "group mean, absolute target": {
+    "false": 0.0,
+    "detect": 0.0033333333333333335,
+    "delay": 5.0,
+    "before_end": 0.0
+   },
+   "group mean, independence variance (naive)": {
+    "false": 0.2966666666666667,
+    "detect": 0.9266666666666666,
+    "delay": 4.0,
+    "before_end": 0.0
+   },
+   "risk-level monitor (flags rising Y)": {
+    "flag_group0": 0.0,
+    "flag_any": 0.0
+   }
+  },
+  "B6 one-off large losses, no persistent change (W=8)": {
+   "_frac_reps_group0_target_above_tau_pre_change": 0.006666666666666667,
+   "group relative, factor-adjusted (proposed)": {
+    "false": 0.0,
+    "detect": 0.0,
+    "delay": null
+   },
+   "group mean, absolute target": {
+    "false": 0.0,
+    "detect": 0.0,
+    "delay": null
+   },
+   "group mean, independence variance (naive)": {
+    "false": 0.2733333333333333,
+    "detect": 0.18666666666666668,
+    "delay": 9.0
+   },
+   "risk-level monitor (flags rising Y)": {
+    "flag_group0": 0.0,
+    "flag_any": 0.0
+   }
+  }
+ },
+ "sweep": [
+  {
+   "W": 4,
+   "delta0": 0.4,
+   "info": 0.8564545396020136,
+   "info_med": 0.48729045424158735,
+   "best_window_info": 0.798903572554132,
+   "harm": 0.24655095129407756,
+   "peak": 0.3715889608977321,
+   "harm_bound": 1.0214595067510763,
+   "ep_len": 2.0,
+   "p_before_end": 0.0,
+   "false": 0.0
+  },
+  {
+   "W": 4,
+   "delta0": 0.6,
+   "info": 3.6315086217868595,
+   "info_med": 3.173384725702063,
+   "best_window_info": 3.3034742593454047,
+   "harm": 0.6313152829459215,
+   "peak": 0.600165101369669,
+   "harm_bound": 4.527816102343745,
+   "ep_len": 3.0,
+   "p_before_end": 0.0,
+   "false": 0.0
+  },
+  {
+   "W": 4,
+   "delta0": 0.8,
+   "info": 8.79463152551425,
+   "info_med": 8.075688599862612,
+   "best_window_info": 7.9623179678654,
+   "harm": 1.0630844420800392,
+   "peak": 0.8023280963729864,
+   "harm_bound": 11.197996957702214,
+   "ep_len": 3.0,
+   "p_before_end": 0.0,
+   "false": 0.0
+  },
+  {
+   "W": 4,
+   "delta0": 1.0,
+   "info": 16.746055931708263,
+   "info_med": 16.04424619260619,
+   "best_window_info": 15.095161132623167,
+   "harm": 1.574891554781342,
+   "peak": 0.9962098660816525,
+   "harm_bound": 21.759803926447653,
+   "ep_len": 4.0,
+   "p_before_end": 0.0,
+   "false": 0.0
+  },
+  {
+   "W": 4,
+   "delta0": 1.25,
+   "info": 30.18301919312721,
+   "info_med": 29.10800301269417,
+   "best_window_info": 27.094939029772064,
+   "harm": 2.1565400171153017,
+   "peak": 1.2492545838528806,
+   "harm_bound": 39.52439989947377,
+   "ep_len": 4.0,
+   "p_before_end": 0.10333333333333333,
+   "false": 0.0
+  },
+  {
+   "W": 4,
+   "delta0": 1.5,
+   "info": 48.08289647893636,
+   "info_med": 47.12349479360678,
+   "best_window_info": 43.12224220282701,
+   "harm": 2.7768543358520015,
+   "peak": 1.5027540488352416,
+   "harm_bound": 63.218601762138086,
+   "ep_len": 4.0,
+   "p_before_end": 0.5633333333333334,
+   "false": 0.0
+  },
+  {
+   "W": 4,
+   "delta0": 2.0,
+   "info": 97.74818263192593,
+   "info_med": 95.84369148757958,
+   "best_window_info": 87.5111110085158,
+   "harm": 4.072861630361287,
+   "peak": 2.0112382069931027,
+   "harm_bound": 129.80399339817657,
+   "ep_len": 4.0,
+   "p_before_end": 0.9733333333333334,
+   "false": 0.0
+  },
+  {
+   "W": 4,
+   "delta0": 2.5,
+   "info": 160.17978187253567,
+   "info_med": 159.66879957562765,
+   "best_window_info": 143.45254694919606,
+   "harm": 5.255736911838841,
+   "peak": 2.495559920838413,
+   "harm_bound": 213.15816535616972,
+   "ep_len": 4.0,
+   "p_before_end": 1.0,
+   "false": 0.0
+  },
+  {
+   "W": 4,
+   "delta0": 3.0,
+   "info": 242.36450113372567,
+   "info_med": 239.83639925108702,
+   "best_window_info": 217.07924931740283,
+   "harm": 6.533198760164555,
+   "peak": 3.000416715274637,
+   "harm_bound": 324.01762985504536,
+   "ep_len": 4.0,
+   "p_before_end": 1.0,
+   "false": 0.0
+  },
+  {
+   "W": 8,
+   "delta0": 0.4,
+   "info": 1.0778262905160216,
+   "info_med": 0.7131238419559611,
+   "best_window_info": 0.9816228708183394,
+   "harm": 0.374373603552478,
+   "peak": 0.394777127063425,
+   "harm_bound": 1.3814560155037137,
+   "ep_len": 3.0,
+   "p_before_end": 0.0,
+   "false": 0.0
+  },
+  {
+   "W": 8,
+   "delta0": 0.6,
+   "info": 5.313800764664245,
+   "info_med": 5.042997236455193,
+   "best_window_info": 4.768405770280222,
+   "harm": 1.0547659459645358,
+   "peak": 0.600491798375914,
+   "harm_bound": 7.178955677315595,
+   "ep_len": 5.0,
+   "p_before_end": 0.0,
+   "false": 0.0
+  },
+  {
+   "W": 8,
+   "delta0": 0.8,
+   "info": 13.473789826743396,
+   "info_med": 12.792465964001366,
+   "best_window_info": 12.056298480432215,
+   "harm": 1.8157496685766878,
+   "peak": 0.7966501445259616,
+   "harm_bound": 18.46239538864924,
+   "ep_len": 6.0,
+   "p_before_end": 0.006666666666666667,
+   "false": 0.0
+  },
+  {
+   "W": 8,
+   "delta0": 1.0,
+   "info": 26.159158601470768,
+   "info_med": 25.05184630108485,
+   "best_window_info": 23.37945318936005,
+   "harm": 2.6556634640401917,
+   "peak": 0.9953258557584612,
+   "harm_bound": 36.143436542610445,
+   "ep_len": 7.0,
+   "p_before_end": 0.16,
+   "false": 0.0
+  },
+  {
+   "W": 8,
+   "delta0": 1.25,
+   "info": 48.66879801149535,
+   "info_med": 48.255441509882154,
+   "best_window_info": 43.385843104265184,
+   "harm": 3.730472621014915,
+   "peak": 1.2526801529982678,
+   "harm_bound": 67.80420938411771,
+   "ep_len": 7.0,
+   "p_before_end": 0.77,
+   "false": 0.0
+  },
+  {
+   "W": 8,
+   "delta0": 1.5,
+   "info": 77.67377770554336,
+   "info_med": 77.31710494788813,
+   "best_window_info": 69.1811437300663,
+   "harm": 4.823827432657381,
+   "peak": 1.4960126549292783,
+   "harm_bound": 108.80113503388321,
+   "ep_len": 7.0,
+   "p_before_end": 1.0,
+   "false": 0.0
+  },
+  {
+   "W": 8,
+   "delta0": 2.0,
+   "info": 158.05892623090938,
+   "info_med": 157.2907341226882,
+   "best_window_info": 140.73476147804337,
+   "harm": 7.029121041617643,
+   "peak": 2.0000765839095855,
+   "harm_bound": 222.04411893883022,
+   "ep_len": 8.0,
+   "p_before_end": 1.0,
+   "false": 0.0
+  },
+  {
+   "W": 8,
+   "delta0": 2.5,
+   "info": 267.9545562802428,
+   "info_med": 268.52730399634925,
+   "best_window_info": 238.67687974182869,
+   "harm": 9.300179215368622,
+   "peak": 2.502396865848595,
+   "harm_bound": 377.63928827880227,
+   "ep_len": 8.0,
+   "p_before_end": 1.0,
+   "false": 0.0
+  },
+  {
+   "W": 8,
+   "delta0": 3.0,
+   "info": 406.4454631700234,
+   "info_med": 406.8425041441508,
+   "best_window_info": 362.1024092749964,
+   "harm": 11.56750550416683,
+   "peak": 2.998372906238048,
+   "harm_bound": 572.7533740872944,
+   "ep_len": 8.0,
+   "p_before_end": 1.0,
+   "false": 0.0
+  },
+  {
+   "W": 12,
+   "delta0": 0.4,
+   "info": 1.3370862491348439,
+   "info_med": 0.9969219099059992,
+   "best_window_info": 1.2076053399355866,
+   "harm": 0.5025853820752089,
+   "peak": 0.40843194864244925,
+   "harm_bound": 1.7976615966221672,
+   "ep_len": 5.0,
+   "p_before_end": 0.0,
+   "false": 0.0
+  },
+  {
+   "W": 12,
+   "delta0": 0.6,
+   "info": 6.879212355849915,
+   "info_med": 6.3333028670901,
+   "best_window_info": 6.170217821638746,
+   "harm": 1.4504099618136757,
+   "peak": 0.5990087978261617,
+   "harm_bound": 9.5282978796693,
+   "ep_len": 8.0,
+   "p_before_end": 0.0,
+   "false": 0.0
+  },
+  {
+   "W": 12,
+   "delta0": 0.8,
+   "info": 18.14248977009669,
+   "info_med": 17.06450107968727,
+   "best_window_info": 16.199097319060613,
+   "harm": 2.5553238410742862,
+   "peak": 0.7938427103885255,
+   "harm_bound": 25.590320782492764,
+   "ep_len": 9.0,
+   "p_before_end": 0.043333333333333335,
+   "false": 0.0
+  },
+  {
+   "W": 12,
+   "delta0": 1.0,
+   "info": 35.95151016326688,
+   "info_med": 35.461935516319684,
+   "best_window_info": 32.049724344893534,
+   "harm": 3.774475045043184,
+   "peak": 0.9941198329010772,
+   "harm_bound": 51.09680682537044,
+   "ep_len": 10.0,
+   "p_before_end": 0.47,
+   "false": 0.0
+  },
+  {
+   "W": 12,
+   "delta0": 1.25,
+   "info": 67.9885320976327,
+   "info_med": 67.39554772849607,
+   "best_window_info": 60.52539460693294,
+   "harm": 5.351707210473832,
+   "peak": 1.249337122978,
+   "harm_bound": 96.85858716308657,
+   "ep_len": 10.0,
+   "p_before_end": 0.9933333333333333,
+   "false": 0.0
+  },
+  {
+   "W": 12,
+   "delta0": 1.5,
+   "info": 110.78298724495937,
+   "info_med": 110.47889873758267,
+   "best_window_info": 98.73417528429192,
+   "harm": 6.974295203950445,
+   "peak": 1.503915361705142,
+   "harm_bound": 157.99721576554165,
+   "ep_len": 11.0,
+   "p_before_end": 1.0,
+   "false": 0.0
+  },
+  {
+   "W": 12,
+   "delta0": 2.0,
+   "info": 223.4927771904289,
+   "info_med": 223.66901654106567,
+   "best_window_info": 198.73581075717905,
+   "harm": 10.154927930370754,
+   "peak": 2.002249554336182,
+   "harm_bound": 320.78090421493596,
+   "ep_len": 11.0,
+   "p_before_end": 1.0,
+   "false": 0.0
+  },
+  {
+   "W": 12,
+   "delta0": 2.5,
+   "info": 375.77940410531556,
+   "info_med": 375.07481963292526,
+   "best_window_info": 334.177243475319,
+   "harm": 13.307655108464864,
+   "peak": 2.500385811768146,
+   "harm_bound": 539.612879655652,
+   "ep_len": 11.0,
+   "p_before_end": 1.0,
+   "false": 0.0
+  },
+  {
+   "W": 12,
+   "delta0": 3.0,
+   "info": 572.3731254338638,
+   "info_med": 574.1606600755392,
+   "best_window_info": 508.9903030335577,
+   "harm": 16.622670199729217,
+   "peak": 3.0017670258508398,
+   "harm_bound": 823.968459763632,
+   "ep_len": 12.0,
+   "p_before_end": 1.0,
+   "false": 0.0
+  },
+  {
+   "W": 20,
+   "delta0": 0.4,
+   "info": 1.7201793718545189,
+   "info_med": 1.3295650392864429,
+   "best_window_info": 1.5477676118431254,
+   "harm": 0.7223790909718532,
+   "peak": 0.40601751382078133,
+   "harm_bound": 2.392663614474705,
+   "ep_len": 8.0,
+   "p_before_end": 0.0,
+   "false": 0.0
+  },
+  {
+   "W": 20,
+   "delta0": 0.6,
+   "info": 10.510079501974827,
+   "info_med": 10.280511730802319,
+   "best_window_info": 9.37658181099715,
+   "harm": 2.2955285697505636,
+   "peak": 0.6030098168459531,
+   "harm_bound": 14.995376048522886,
+   "ep_len": 12.0,
+   "p_before_end": 0.006666666666666667,
+   "false": 0.0
+  },
+  {
+   "W": 20,
+   "delta0": 0.8,
+   "info": 28.32045921728235,
+   "info_med": 28.293204911993875,
+   "best_window_info": 25.209957420586143,
+   "harm": 4.0935892411684875,
+   "peak": 0.7988648001416226,
+   "harm_bound": 40.8797320425731,
+   "ep_len": 14.0,
+   "p_before_end": 0.2866666666666667,
+   "false": 0.0
+  },
+  {
+   "W": 20,
+   "delta0": 1.0,
+   "info": 56.56655365645067,
+   "info_med": 55.346634882327464,
+   "best_window_info": 50.33074711692233,
+   "harm": 6.04109666825194,
+   "peak": 0.9993546196047707,
+   "harm_bound": 82.01243876953093,
+   "ep_len": 16.0,
+   "p_before_end": 0.9433333333333334,
+   "false": 0.0
+  },
+  {
+   "W": 20,
+   "delta0": 1.25,
+   "info": 106.51937872241632,
+   "info_med": 106.19319842599192,
+   "best_window_info": 94.68671980764312,
+   "harm": 8.559135962334,
+   "peak": 1.2529412024688122,
+   "harm_bound": 155.06190833053338,
+   "ep_len": 17.0,
+   "p_before_end": 1.0,
+   "false": 0.0
+  },
+  {
+   "W": 20,
+   "delta0": 1.5,
+   "info": 171.08850413160832,
+   "info_med": 171.39234567565205,
+   "best_window_info": 152.11382928304735,
+   "harm": 11.053174375478404,
+   "peak": 1.5001195663433378,
+   "harm_bound": 249.21341336826862,
+   "ep_len": 17.0,
+   "p_before_end": 1.0,
+   "false": 0.0
+  },
+  {
+   "W": 20,
+   "delta0": 2.0,
+   "info": 348.68890551886,
+   "info_med": 347.41360923997973,
+   "best_window_info": 309.73146869872784,
+   "harm": 16.181412063767798,
+   "peak": 1.9987760261945497,
+   "harm_bound": 509.8332375399024,
+   "ep_len": 18.0,
+   "p_before_end": 1.0,
+   "false": 0.0
+  },
+  {
+   "W": 20,
+   "delta0": 2.5,
+   "info": 591.0907816617679,
+   "info_med": 592.3780784778605,
+   "best_window_info": 524.4673723881734,
+   "harm": 21.364783107901644,
+   "peak": 2.49611933034148,
+   "harm_bound": 864.3137488456161,
+   "ep_len": 19.0,
+   "p_before_end": 1.0,
+   "false": 0.0
+  },
+  {
+   "W": 20,
+   "delta0": 3.0,
+   "info": 904.9744904349226,
+   "info_med": 901.8723210891545,
+   "best_window_info": 802.4445343544398,
+   "harm": 26.733223293420547,
+   "peak": 3.0012633459262075,
+   "harm_bound": 1324.4026134387977,
+   "ep_len": 19.0,
+   "p_before_end": 1.0,
+   "false": 0.0
+  }
+ ],
+ "logthr": 11.222573163962569
+};
+const CH={"curve": [{"I": 0.3, "lb": 0.2065, "ach": 0.0}, {"I": 0.334, "lb": 0.217, "ach": 0.0}, {"I": 0.372, "lb": 0.2282, "ach": 0.0}, {"I": 0.415, "lb": 0.2402, "ach": 0.0}, {"I": 0.462, "lb": 0.2531, "ach": 0.0}, {"I": 0.514, "lb": 0.267, "ach": 0.0}, {"I": 0.573, "lb": 0.2818, "ach": 0.0}, {"I": 0.638, "lb": 0.2977, "ach": 0.0}, {"I": 0.711, "lb": 0.3148, "ach": 0.0}, {"I": 0.792, "lb": 0.3331, "ach": 0.0}, {"I": 0.882, "lb": 0.3528, "ach": 0.0}, {"I": 0.982, "lb": 0.3738, "ach": 0.0}, {"I": 1.094, "lb": 0.3964, "ach": 0.0}, {"I": 1.218, "lb": 0.4206, "ach": 0.0}, {"I": 1.357, "lb": 0.4465, "ach": 0.0001}, {"I": 1.512, "lb": 0.4742, "ach": 0.0001}, {"I": 1.684, "lb": 0.5039, "ach": 0.0001}, {"I": 1.875, "lb": 0.5356, "ach": 0.0001}, {"I": 2.089, "lb": 0.5694, "ach": 0.0001}, {"I": 2.327, "lb": 0.6055, "ach": 0.0002}, {"I": 2.592, "lb": 0.6438, "ach": 0.0002}, {"I": 2.887, "lb": 0.6845, "ach": 0.0003}, {"I": 3.215, "lb": 0.7275, "ach": 0.0004}, {"I": 3.581, "lb": 0.7727, "ach": 0.0005}, {"I": 3.989, "lb": 0.82, "ach": 0.0007}, {"I": 4.443, "lb": 0.869, "ach": 0.001}, {"I": 4.949, "lb": 0.9187, "ach": 0.0014}, {"I": 5.512, "lb": 0.9674, "ach": 0.002}, {"I": 6.14, "lb": 1.0, "ach": 0.0028}, {"I": 6.839, "lb": 1.0, "ach": 0.0039}, {"I": 7.617, "lb": 1.0, "ach": 0.0056}, {"I": 8.484, "lb": 1.0, "ach": 0.008}, {"I": 9.45, "lb": 1.0, "ach": 0.0115}, {"I": 10.526, "lb": 1.0, "ach": 0.0167}, {"I": 11.724, "lb": 1.0, "ach": 0.024}, {"I": 13.059, "lb": 1.0, "ach": 0.0346}, {"I": 14.545, "lb": 1.0, "ach": 0.0497}, {"I": 16.201, "lb": 1.0, "ach": 0.0708}, {"I": 18.046, "lb": 1.0, "ach": 0.0999}, {"I": 20.1, "lb": 1.0, "ach": 0.1393}, {"I": 22.388, "lb": 1.0, "ach": 0.191}, {"I": 24.937, "lb": 1.0, "ach": 0.2568}, {"I": 27.776, "lb": 1.0, "ach": 0.3372}, {"I": 30.937, "lb": 1.0, "ach": 0.431}, {"I": 34.459, "lb": 1.0, "ach": 0.5342}, {"I": 38.382, "lb": 1.0, "ach": 0.6406}, {"I": 42.752, "lb": 1.0, "ach": 0.742}, {"I": 47.618, "lb": 1.0, "ach": 0.8302}, {"I": 53.039, "lb": 1.0, "ach": 0.8992}, {"I": 59.077, "lb": 1.0, "ach": 0.9471}, {"I": 65.802, "lb": 1.0, "ach": 0.9759}, {"I": 73.293, "lb": 1.0, "ach": 0.9907}, {"I": 81.637, "lb": 1.0, "ach": 0.9971}, {"I": 90.93, "lb": 1.0, "ach": 0.9993}, {"I": 101.282, "lb": 1.0, "ach": 0.9999}, {"I": 112.812, "lb": 1.0, "ach": 1.0}, {"I": 125.654, "lb": 1.0, "ach": 1.0}, {"I": 139.958, "lb": 1.0, "ach": 1.0}, {"I": 155.891, "lb": 1.0, "ach": 1.0}, {"I": 173.637, "lb": 1.0, "ach": 1.0}, {"I": 193.404, "lb": 1.0, "ach": 1.0}, {"I": 215.421, "lb": 1.0, "ach": 1.0}, {"I": 239.944, "lb": 1.0, "ach": 1.0}, {"I": 267.259, "lb": 1.0, "ach": 1.0}, {"I": 297.684, "lb": 1.0, "ach": 1.0}, {"I": 331.572, "lb": 1.0, "ach": 1.0}, {"I": 369.318, "lb": 1.0, "ach": 1.0}, {"I": 411.36, "lb": 1.0, "ach": 1.0}, {"I": 458.189, "lb": 1.0, "ach": 1.0}, {"I": 510.349, "lb": 1.0, "ach": 1.0}, {"I": 568.447, "lb": 1.0, "ach": 1.0}, {"I": 633.158, "lb": 1.0, "ach": 1.0}, {"I": 705.236, "lb": 1.0, "ach": 1.0}, {"I": 785.519, "lb": 1.0, "ach": 1.0}, {"I": 874.942, "lb": 1.0, "ach": 1.0}, {"I": 974.544, "lb": 1.0, "ach": 1.0}, {"I": 1085.486, "lb": 1.0, "ach": 1.0}, {"I": 1209.056, "lb": 1.0, "ach": 1.0}, {"I": 1346.694, "lb": 1.0, "ach": 1.0}, {"I": 1500.0, "lb": 1.0, "ach": 1.0}], "pts": [{"W": 4, "d": 0.4, "I": 0.86, "p": 0.0, "ep": 2.0, "bw": 0.8, "hb": 1.02}, {"W": 4, "d": 0.6, "I": 3.63, "p": 0.0, "ep": 3.0, "bw": 3.3, "hb": 4.53}, {"W": 4, "d": 0.8, "I": 8.79, "p": 0.0, "ep": 3.0, "bw": 7.96, "hb": 11.2}, {"W": 4, "d": 1.0, "I": 16.75, "p": 0.0, "ep": 4.0, "bw": 15.1, "hb": 21.76}, {"W": 4, "d": 1.25, "I": 30.18, "p": 0.10333333333333333, "ep": 4.0, "bw": 27.09, "hb": 39.52}, {"W": 4, "d": 1.5, "I": 48.08, "p": 0.5633333333333334, "ep": 4.0, "bw": 43.12, "hb": 63.22}, {"W": 4, "d": 2.0, "I": 97.75, "p": 0.9733333333333334, "ep": 4.0, "bw": 87.51, "hb": 129.8}, {"W": 4, "d": 2.5, "I": 160.18, "p": 1.0, "ep": 4.0, "bw": 143.45, "hb": 213.16}, {"W": 4, "d": 3.0, "I": 242.36, "p": 1.0, "ep": 4.0, "bw": 217.08, "hb": 324.02}, {"W": 8, "d": 0.4, "I": 1.08, "p": 0.0, "ep": 3.0, "bw": 0.98, "hb": 1.38}, {"W": 8, "d": 0.6, "I": 5.31, "p": 0.0, "ep": 5.0, "bw": 4.77, "hb": 7.18}, {"W": 8, "d": 0.8, "I": 13.47, "p": 0.006666666666666667, "ep": 6.0, "bw": 12.06, "hb": 18.46}, {"W": 8, "d": 1.0, "I": 26.16, "p": 0.16, "ep": 7.0, "bw": 23.38, "hb": 36.14}, {"W": 8, "d": 1.25, "I": 48.67, "p": 0.77, "ep": 7.0, "bw": 43.39, "hb": 67.8}, {"W": 8, "d": 1.5, "I": 77.67, "p": 1.0, "ep": 7.0, "bw": 69.18, "hb": 108.8}, {"W": 8, "d": 2.0, "I": 158.06, "p": 1.0, "ep": 8.0, "bw": 140.73, "hb": 222.04}, {"W": 8, "d": 2.5, "I": 267.95, "p": 1.0, "ep": 8.0, "bw": 238.68, "hb": 377.64}, {"W": 8, "d": 3.0, "I": 406.45, "p": 1.0, "ep": 8.0, "bw": 362.1, "hb": 572.75}, {"W": 12, "d": 0.4, "I": 1.34, "p": 0.0, "ep": 5.0, "bw": 1.21, "hb": 1.8}, {"W": 12, "d": 0.6, "I": 6.88, "p": 0.0, "ep": 8.0, "bw": 6.17, "hb": 9.53}, {"W": 12, "d": 0.8, "I": 18.14, "p": 0.043333333333333335, "ep": 9.0, "bw": 16.2, "hb": 25.59}, {"W": 12, "d": 1.0, "I": 35.95, "p": 0.47, "ep": 10.0, "bw": 32.05, "hb": 51.1}, {"W": 12, "d": 1.25, "I": 67.99, "p": 0.9933333333333333, "ep": 10.0, "bw": 60.53, "hb": 96.86}, {"W": 12, "d": 1.5, "I": 110.78, "p": 1.0, "ep": 11.0, "bw": 98.73, "hb": 158.0}, {"W": 12, "d": 2.0, "I": 223.49, "p": 1.0, "ep": 11.0, "bw": 198.74, "hb": 320.78}, {"W": 12, "d": 2.5, "I": 375.78, "p": 1.0, "ep": 11.0, "bw": 334.18, "hb": 539.61}, {"W": 12, "d": 3.0, "I": 572.37, "p": 1.0, "ep": 12.0, "bw": 508.99, "hb": 823.97}, {"W": 20, "d": 0.4, "I": 1.72, "p": 0.0, "ep": 8.0, "bw": 1.55, "hb": 2.39}, {"W": 20, "d": 0.6, "I": 10.51, "p": 0.006666666666666667, "ep": 12.0, "bw": 9.38, "hb": 15.0}, {"W": 20, "d": 0.8, "I": 28.32, "p": 0.2866666666666667, "ep": 14.0, "bw": 25.21, "hb": 40.88}, {"W": 20, "d": 1.0, "I": 56.57, "p": 0.9433333333333334, "ep": 16.0, "bw": 50.33, "hb": 82.01}, {"W": 20, "d": 1.25, "I": 106.52, "p": 1.0, "ep": 17.0, "bw": 94.69, "hb": 155.06}, {"W": 20, "d": 1.5, "I": 171.09, "p": 1.0, "ep": 17.0, "bw": 152.11, "hb": 249.21}, {"W": 20, "d": 2.0, "I": 348.69, "p": 1.0, "ep": 18.0, "bw": 309.73, "hb": 509.83}, {"W": 20, "d": 2.5, "I": 591.09, "p": 1.0, "ep": 19.0, "bw": 524.47, "hb": 864.31}, {"W": 20, "d": 3.0, "I": 904.97, "p": 1.0, "ep": 19.0, "bw": 802.44, "hb": 1324.4}], "logthr": 11.222573163962569, "nw": 374, "c": 23.66154165224963};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct=x=>x==null?'':(x*100).toFixed(x>0&&x<0.01?1:(x===1||x===0?0:1))+'%';
+
+const figs=[
+ ['0.000','False-certification rate of the proposed monitor in every null, stress and one-off-loss case, both designs (α = 0.05)'],
+ ['99.8% vs ≤ 0.3%','A persistent peer-group miss detected: proposed monitor against per-bank e-detectors and the group-average e-backtest (A3, excess 0.5)'],
+ ['I ≈ 33 to 45','Episode information needed for a 50% chance of certifying before self-correction (33 predicted); no valid monitor can be sure below 6'],
+ ['Not obtained','Real extract: the FDIC, FFIEC and NY Fed hosts are blocked here; the pipeline is written and passes its mock-data test']];
+document.getElementById('figs').innerHTML=figs.map(f=>`<div><strong>${f[0]}</strong><span>${f[1]}</span></div>`).join('');
+
+const ser=[[4,'--s1','W = 4 (episode ≈ 4 q)'],[8,'--s2','W = 8 (≈ 7 q)'],[12,'--s3','W = 12 (≈ 10 q)'],[20,'--s4','W = 20 (≈ 17 q)']];
+document.getElementById('legend').innerHTML=ser.map(s=>`<span><i style="background:var(${s[1]})"></i>${s[2]}</span>`).join('')+'<span><b></b>Impossibility bound</span><span><u></u>Scan, Gaussian approximation</span>';
+const s1=document.createElementNS('http://www.w3.org/2000/svg','svg');document.getElementById('fig1').appendChild(s1);
+const draw=()=>{const W=s1.clientWidth,H=s1.clientHeight;if(!W||!H)return;const sm=W<520;
+ const m={l:sm?36:46,r:14,t:12,b:40};const x0=Math.log(0.5),x1=Math.log(1500);
+ const X=v=>m.l+(Math.log(v)-x0)/(x1-x0)*(W-m.l-m.r),Y=p=>m.t+(1-p)*(H-m.t-m.b);
+ let g='';
+ for(const p of [0,.25,.5,.75,1]){g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(p)}" y2="${Y(p)}" stroke="var(--rule)" stroke-width="1"/>`;g+=`<text x="${m.l-6}" y="${Y(p)+4}" text-anchor="end">${p*100}%</text>`;}
+ const ticks=sm?[1,10,100,1000]:[0.5,1,2,5,10,20,50,100,200,500,1000];
+ for(const t of ticks)g+=`<text x="${X(t)}" y="${H-m.b+18}" text-anchor="middle">${t}</text>`;
+ g+=`<text x="${W-m.r}" y="${H-4}" text-anchor="end">Episode information I (log scale)</text>`;
+ const cv=CH.curve.filter(c=>c.I>=0.5);const cb=cv.filter((c,i)=>i===0||cv[i-1].lb<1);
+ const top=cv.map(c=>`${X(c.I)},${Y(c.lb)}`).join(' ');const topb=cb.map(c=>`${X(c.I)},${Y(c.lb)}`).join(' ');
+ g+=`<polygon points="${X(cv[0].I)},${Y(1)} ${top} ${X(cv[cv.length-1].I)},${Y(1)}" fill="var(--pink)" fill-opacity=".13"/>`;
+ g+=`<polyline points="${topb}" fill="none" stroke="var(--pink)" stroke-width="2.5"/>`;
+ g+=`<polyline points="${cv.map(c=>`${X(c.I)},${Y(c.ach)}`).join(' ')}" fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+ for(const [w,col] of ser){const p=CH.pts.filter(q=>q.W===w).sort((a,b)=>a.I-b.I);
+  g+=`<polyline points="${p.map(q=>`${X(q.I)},${Y(q.p)}`).join(' ')}" fill="none" stroke="var(${col})" stroke-width="1.5"/>`;
+  g+=p.map(q=>`<circle class="dot" cx="${X(q.I)}" cy="${Y(q.p)}" r="${sm?3.5:4.5}" fill="var(${col})" stroke="var(--bg)" stroke-width="1"><title>W=${q.W}, shift ${q.d}: I=${q.I.toFixed(1)}, P=${(q.p*100).toFixed(1)}%, episode ${q.ep} q</title></circle>`).join('');}
+ g+=`<text x="${X(0.6)}" y="${Y(0.93)}" style="fill:var(--pinkt)">No valid</text><text x="${X(0.6)}" y="${Y(0.85)}" style="fill:var(--pinkt)">monitor here</text>`;
+ g+=`<line x1="${X(36)}" y1="${Y(0.47)}" x2="${X(62)}" y2="${Y(0.4)}" stroke="var(--mute)" stroke-width="1"/><text x="${X(64)}" y="${Y(0.39)}">${sm?'Predicted':'Predicted scan (dashed)'}</text>`;
+ s1.innerHTML=g;};
+const ro1=new ResizeObserver(draw);ro1.observe(s1);
+
+const cmp=[
+ ['Chen, Jia, Wang &amp; Zou, AAAI 2024','\\(H_{0,r}:K_n=r\\) vs \\(K_n&gt;r\\), recast as \\(\\max_{s&gt;r}\\Delta_{r,s}\\le0\\) (no richer fit wins out of sample); offline; independent data from a parametric multiple change-point model; order-preserving odd/even split','\\(\\Pr(\\hat K_{CV}-K_n&gt;U)\\le\\alpha+o(1)\\) via a Gaussian multiplier bootstrap, under moment and dimension-growth conditions','\\(\\hat K_{CV}\\ge\\hat K_{\\min}\\) w.p. → 1; \\(\\ge K_n\\) under signal conditions','Wrong object: it counts changes in the outcome, so adaptation (situation 1) is counted. Offline (delay); common shocks break independence (validity). Its logic transfers; see the table below.'],
+ ['TUNE (Jia et al. 2024) <span class="tag">abstract</span>','Inference on change points output by any detector; offline','FWER over candidate change points via one universal threshold','—','Offline (delay); the target is change in the data mean, not forecast bias (identifiability)'],
+ ['E-backtesting (Wang, Wang &amp; Ziegel, Management Science) <span class="tag">abstract</span>','One-sided: risk forecasts (ES, VaR, other elicitable functionals) do not underestimate, given the forecaster\'s past information; model-free','Anytime-valid via Ville\'s inequality','Growth of e-processes under alternatives; one stream','Reduction for the absolute target (rate-optimal by Theorem B). Per bank, power is too low.'],
+ ['Giacomini &amp; White, Econometrica 2006','Equal conditional predictive ability; rolling estimation windows allowed, with estimation noise counted as part of the method','Asymptotic size, fixed evaluation sample','Consistent as the out-of-sample length → ∞','Not sequential (delay); time-series asymptotics miss short episodes (power)'],
+ ['Henzi &amp; Ziegel; Arnold, Henzi &amp; Ziegel <span class="tag">abstract</span>','Comparison and calibration of probability forecasts by e-values, under arbitrary dependence of outcomes','Anytime-valid','Per stream','The right single-stream primitive; no pooling across banks (power)'],
+ ['Cho et al., JASA (factor-adjusted VAR segmentation)','Changes in the common and idiosyncratic components of a high-dimensional series; offline','Consistent change-point estimation as N, T → ∞','Localization rates','Offline (delay); the target is change in the data-generating process, not forecast bias. Borrowed: factor adjustment.'],
+ ['Dandapanthula &amp; Ramdas 2025 <span class="tag">abstract</span>','Multi-stream e-detectors with e-d-BH or e-d-Bonferroni; arbitrary dependence across and within streams','Error control at detection; shows finite ARL implies trivial worst-case FDR and FWER','Per-stream detection','Valid, but a 20-bank signal is split over 20 streams (power and delay). Counterexample (a).'],
+ ['Katsevich &amp; Ramdas, Annals of Statistics 2020','Simultaneous FDP bounds over rejection sets; structured and online','FDP bound uniform over sets','Inherits per-unit power','A tool for counting affected banks or groups, not for detection'],
+ ['Pooled detectors assuming independent streams (mixture or sum statistics)','Sum of per-stream evidence','ARL under independence','Optimal sparse and dense rates','A common shock breaks independence (validity): the naive variant gives 7–69% false certifications'],
+ ['E-detectors (Shin, Ramdas &amp; Rinaldo 2023) <span class="tag">abstract</span>','Sums of e-processes started at each time, i.e. a mixture over start times','ARL ≥ 1/α','Delay for an unknown onset','The restart device for short episodes; the window scan here is its finite-horizon form'],
+ ['Transient change detection (Zou, Fellouris &amp; Veeravalli, IEEE TIT 2019) <span class="tag">abstract</span>','Changes that pass through phases of unknown duration','ARL constraint','Asymptotic optimality (Lorden, Pollak)','Closest prior art for "detect before it ends": Theorem C must be positioned against it']];
+document.querySelector('#cmp tbody').innerHTML=cmp.map(r=>`<tr>${r.map((c,i)=>`<td>${i===0?'<strong>'+c+'</strong>':c}</td>`).join('')}</tr>`).join('');
+
+const A=(c,e,mth)=>DA[`${c} | excess ${e}`]?.[mth];
+const M=['per-bank, raw (e-d-Bonferroni type)','per-bank, factor-adjusted','group mean, absolute target','group mean, independence variance (naive)','group, factor-adjusted relative (proposed)','group, relative to own history (proposed)','top-K discovery, factor-adjusted'];
+const MS=['Per bank, raw','Per bank, factor-adj.','Group mean, absolute','Pooled, independence','Relative (proposed)','History-relative','Top-K discovery'];
+const a3=k=>A('A3 persistent, peer group',0.5,M[k]),a1=k=>A('A1 stable, calibrated',0.5,M[k]),a2=k=>A('A2 higher risk, correctly forecast',0.5,M[k]);
+const cex=[['(a) Per-bank e-detectors, Bonferroni',0,'Power'],['(a′) Same, factor-adjusted per bank',1,'Power'],['(b) Group-average e-backtest, absolute',2,'Power: time-series cap'],['(c) Pooled, independence variance',3,'Validity'],['(d) Relative contrast (proposed)',4,'—']];
+document.querySelector('#cex tbody').innerHTML=cex.map(([n,k,s])=>`<tr class="${k===4?'me':''}"><td>${n}</td><td class="n${Math.max(a1(k).false,a2(k).false)>0.05?' bad':''}">${pct(a1(k).false)} / ${pct(a2(k).false)}</td><td class="n">${pct(a3(k).detect)}</td><td class="n">${a3(k).delay??'—'}</td><td>${s}</td></tr>`).join('');
+document.querySelector('#cex thead th:nth-child(2)').textContent='False: A1 / A2';
+
+const caseA=[['A1 stable, calibrated',0.5,'A1 Stable'],['A2 higher risk, correctly forecast',0.5,'A2 Risk up, forecast right'],['A3 persistent, peer group',0.5,'A3 Peer group, +0.5'],['A3 persistent, peer group',1.5,'A3 Peer group, +1.5'],['A4 persistent, unknown group',0.5,'A4 Unknown group, +0.5'],['A4 persistent, unknown group',1.5,'A4 Unknown group, +1.5'],['A5 4-quarter episode',0.5,'A5 4-quarter episode, +0.5'],['A5 4-quarter episode',1.5,'A5 4-quarter episode, +1.5'],['A6 old bias, then worse',0.5,'A6 Old bias, then +0.5'],['A6 old bias, then worse',1.5,'A6 Old bias, then +1.5'],['A7 one-off large losses',0.5,'A7 One-off losses'],['A8 system-wide underestimation',0.5,'A8 System-wide, +0.5'],['A8 system-wide underestimation',1.5,'A8 System-wide, +1.5']];
+const headA='<thead><tr><th>Case</th>'+MS.map((s,i)=>`<th class="n">${s}</th>`).join('')+'</tr></thead>';
+document.getElementById('ta-f').innerHTML=headA+'<tbody>'+caseA.map(([c,e,l])=>`<tr><td>${l}</td>${M.map((m,i)=>{const r=A(c,e,m);return r?`<td class="n${r.false>0.05?' bad':''}${i===4?' hit':''}">${pct(r.false)}</td>`:'<td></td>'}).join('')}</tr>`).join('')+'</tbody>';
+document.getElementById('ta-d').innerHTML=headA+'<tbody>'+caseA.filter(x=>!x[0].startsWith('A1')&&!x[0].startsWith('A7')&&!x[0].startsWith('A2')).map(([c,e,l])=>`<tr><td>${l}</td>${M.map((m,i)=>{const r=A(c,e,m);if(!r)return'<td></td>';const act=r.actionable!=null?` · act. ${pct(r.actionable)}`:'';return `<td class="n${i===4?' hit':''}${r.false>0.05?' bad':''}">${pct(r.detect)}${r.delay!=null?' · '+r.delay+' q':''}${act}</td>`}).join('')}</tr>`).join('')+'</tbody>';
+
+const mb=['group relative, factor-adjusted (proposed)','group mean, absolute target','group mean, independence variance (naive)'];
+const rowsB=Object.entries(DB.cases).map(([name,r])=>{const cells=mb.map((m,i)=>{const v=r[m];const be=v.before_end!=null?` · before end ${pct(v.before_end)}`:'';return `<td class="n${i===0?' hit':''}">${pct(v.detect)}${v.delay!=null?' · '+v.delay+' q':''}${be}</td><td class="n${v.false>0.05?' bad':''}">${pct(v.false)}</td>`}).join('');
+ const rl=r['risk-level monitor (flags rising Y)'];return `<tr><td>${esc(name)}</td>${cells}<td class="n">${pct(rl.flag_group0)}</td></tr>`});
+document.getElementById('tb').innerHTML='<thead><tr><th>Case</th><th class="n">Relative (proposed): detected</th><th class="n">False</th><th class="n">Group mean, absolute: detected</th><th class="n">False</th><th class="n">Pooled, independence: detected</th><th class="n">False</th><th class="n">Risk-level flag</th></tr></thead><tbody>'+rowsB.join('')+'</tbody>';
+
+const jia=[['A count as a sequence of one-sided model-comparison nulls','\\(\\max_{s&gt;r}\\Delta_{r,s}\\le0\\)','\\(\\Theta_g\\le\\tau\\) ⇔ a challenger \\(\\widehat m+2\\tau\\) does not win under squared loss','Transfers'],['Stepping to a lower bound','\\(\\hat K_{\\min}\\): first accepted \\(r\\)','\\(\\hat M_{\\min}\\) for affected groups by e-closed testing (Corollary E)','Transfers'],['Order-preserving odd/even split','Separates fitting from evaluation','Not needed for prequential errors; reused to interleave \\(h\\)-step errors (B4: still valid, detection 83% vs 99%)','Transfers, for a different reason'],['No assumption on the fitted models','Condition (6) constrains only overfitted fits','No assumption on the forecaster\'s quality','Transfers'],['Gaussian multiplier bootstrap','Asymptotic, independent data','Replaced by e-processes: finite-sample and valid under dependence','Does not transfer'],['Width \\(U=\\hat K_{CV}-\\hat K_{\\min}\\)','Uncertainty of a point estimate','No point estimate of a count is targeted','Not used']];
+document.querySelector('#jia tbody').innerHTML=jia.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+
+const feas=[['FDIC BankFind API (api.fdic.gov/banks)','Quarterly Call Report aggregates (charge-offs, recoveries, loans, noncurrent, allowance, provision), institutions with specialization group, structure-change history, failures','Bank-quarters keyed by CERT; FED_RSSD links to FFIEC and NY Fed; start year per field to be verified','Current vintage only (pseudo-real-time); merger events from the history endpoint','Blocked (HTTP 403)'],['FFIEC CDR bulk Call Reports','Schedule files; RIAD4635 and RIAD4605 (YTD), RCON/RCFD2122, RCON1403 and 1407','2001 onward; keyed by IDRSSD','Available about 45 days after quarter end; regenerated as amendments arrive','Blocked; download is a manual form'],['New York Fed historical Call Report files','Balance-sheet and income-statement files used by Failing Banks','1959Q4 to recent; Stata files keyed by id_rssd and date','Income items YTD; mergers via RSSD','Blocked'],['FFIEC UBPR','Peer-group definitions and ratios','Keyed by IDRSSD','Peer groups by size and branching','Blocked'],['Failing Banks replication files (Correia, Luck &amp; Verner)','Sample construction, failure definitions, predictors','Historical bank panel','See the replication package','Blocked (openICPSR)'],['FRED (state unemployment, rates)','Macro drivers for the forecaster','State and national series','Vintages via ALFRED','Blocked']];
+document.querySelector('#feas tbody').innerHTML=feas.map(r=>`<tr>${r.map((c,i)=>`<td>${i===0?'<strong>'+c+'</strong>':c}</td>`).join('')}</tr>`).join('');
+
+const refs=[['Chen, Jia, Wang &amp; Zou, Uncertainty quantification for data-driven change-point learning via cross-validation (AAAI 2024)','https://arxiv.org/html/2312.11319v1'],['Jia et al., TUNE: algorithm-agnostic inference after changepoint detection','https://arxiv.org/abs/2409.15676'],['Wang, Wang &amp; Ziegel, E-backtesting (Management Science)','https://doi.org/10.1287/mnsc.2023.01659'],['Giacomini &amp; White, Tests of conditional predictive ability (Econometrica)','https://doi.org/10.1111/j.1468-0262.2006.00718.x'],['Henzi &amp; Ziegel, Valid sequential inference on probability forecast performance','https://arxiv.org/abs/2103.08402'],['Arnold, Henzi &amp; Ziegel, Sequentially valid tests for forecast calibration','https://arxiv.org/abs/2109.11761'],['Dandapanthula &amp; Ramdas, Multiple testing in multi-stream sequential change detection','https://arxiv.org/abs/2501.04130'],['Shin, Ramdas &amp; Rinaldo, E-detectors','https://arxiv.org/abs/2203.03532'],['Cho et al., High-dimensional time series segmentation via factor-adjusted VAR modelling (JASA)','https://arxiv.org/abs/2204.02724'],['Katsevich &amp; Ramdas, Simultaneous high-probability bounds on the FDP (Annals of Statistics)','https://arxiv.org/abs/1803.06790'],['Zou, Fellouris &amp; Veeravalli, Quickest change detection under transient dynamics (IEEE TIT 2019)','https://www.arxiv.org/abs/1711.02186v1'],['Pesaran &amp; Yamagata, Testing for alpha in linear factor pricing models with a large number of securities (J. Financial Econometrics 2024)','https://econpapers.repec.org/RePEc:oup:jfinec:v:22:y:2024:i:2:p:407-460.'],['Feng et al., Monitoring machine learning-based risk prediction algorithms in the presence of confounding medical interventions','https://arxiv.org/abs/2211.09781'],['Correia, Luck &amp; Verner, Failing Banks (QJE)','https://doi.org/10.1093/qje/qjaf044'],['Eisenbach, Lucca &amp; Townsend, Resource allocation in bank supervision (Journal of Finance)','https://doi.org/10.1111/jofi.13127'],['New York Fed historical bank data','https://www.newyorkfed.org/research/banking_research/balance-sheets-income-statements'],['FFIEC public bulk data','https://cdr.ffiec.gov/public/PWS/DownloadBulkData.aspx'],['FDIC BankFind Suite: failures','https://banks.data.fdic.gov/bankfind-suite/failures']];
+document.getElementById('reflist').innerHTML=refs.map(r=>`<li><a href="${r[1]}">${r[0]}</a></li>`).join('');
+
+document.getElementById('copybtn').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(document.getElementById('cmds').textContent);e.target.textContent='Copied'}catch(err){e.target.textContent='Select the text to copy'}});
+
+const typeset=()=>{if(window.renderMathInElement){renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})}};
+window.addEventListener('load',typeset);
+}
+</script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+</body>
+</html>
